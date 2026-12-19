@@ -80,3 +80,13 @@ The project can be expanded with the following improvements:
 - Enhance sound and background ambience.
 - Refine gameplay based on testing and feedback.
 v
+
+Technical Architecture
+
+The project is structured to keep game development organised and maintainable.
+
+- HTML provides the game structure.
+- CSS manages the visual presentation.
+- JavaScript handles game logic and interactions.
+- Game components are organised for easier updates.
+- The project is designed to run in a web browser.
