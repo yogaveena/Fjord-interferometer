@@ -21,3 +21,15 @@ Players explore each level and solve puzzles to progress through the game.
 - Complete the current level to unlock the next stage.
 
 Each level introduces new challenges and encourages exploration.
+
+Level Design
+
+Fjord Interferometer follows a progressive multi-level structure.
+
+- Level 1 introduces the basic gameplay.
+- Level 2 explores a frozen fjord environment.
+- Level 3 introduces an Aurora-inspired setting.
+- Level 4 features a glacial environment.
+- Each level builds upon the challenges of the previous stage.
+
+The level design combines exploration, optical puzzles, and gradual difficulty progression.
