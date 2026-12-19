@@ -123,6 +123,34 @@
     .hud.level-two-mode .meter { height: 4px; margin: 2px 0 3px; }
     .hud.level-two-mode .channel-hud-row { margin: 1px 0; font-size: 8px; }
     .hud.level-two-mode .level-two-hud > .hud-label { font-size: 8px; }
+    .hud.level-three-mode #channel-four-row { display: grid; }
+    .hud.level-two-mode:not(.level-three-mode) #channel-four-row { display: none; }
+
+    .hud.level-three-mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 12px;
+      width: 440px;
+      min-width: 440px;
+      padding: 8px 10px;
+      font-size: 8px;
+    }
+
+    .hud.level-three-mode > .meter,
+    .hud.level-three-mode > #level-two-hud,
+    .hud.level-three-mode > #level-three-hud { grid-column: 1 / -1; }
+    .hud.level-three-mode .hud-row { margin: 0; }
+    .hud.level-three-mode #level-two-hud,
+    .hud.level-three-mode #level-three-hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 12px;
+      row-gap: 1px;
+      align-items: center;
+    }
+    .hud.level-three-mode .level-two-hud > .hud-label,
+    .hud.level-three-mode #level-three-hud > .hud-label { grid-column: 1 / -1; }
+    .hud.level-three-mode #level-two-hud > .hud-row { grid-column: 1 / -1; }
 
     .level-two-hud { display: none; }
     .level-two-hud.visible { display: block; }
@@ -135,6 +163,16 @@
       margin: 4px 0;
       color: #b8d2dc;
       font-size: 9px;
+    }
+
+    .room-hud-row {
+      display: grid;
+      grid-template-columns: 48px 1fr 88px;
+      align-items: center;
+      gap: 7px;
+      margin: 2px 0;
+      color: #b8d2dc;
+      font-size: 8px;
     }
 
     .channel-hud-meter { height: 4px; margin: 0; }
@@ -278,6 +316,9 @@
       .brand h1 { font-size: 10px; }
       .eyebrow { font-size: 7px; }
       .hud { min-width: 0; width: 46%; padding: 7px 8px; font-size: 8px; }
+      .hud.level-three-mode { min-width: 0; width: 58%; padding: 6px; gap: 1px 5px; }
+      .hud.level-three-mode #level-two-hud,
+      .hud.level-three-mode #level-three-hud { column-gap: 5px; }
       .bottomline { inset: auto 7px 7px; }
       .tutorial { max-width: 63%; padding: 7px; font-size: 8px; }
       .controls { padding: 5px; font-size: 7px; }
@@ -306,8 +347,18 @@
           <div id="channel-one-row" class="channel-hud-row"><span>FLOE 1</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
           <div id="channel-two-row" class="channel-hud-row"><span>FLOE 2</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
           <div id="channel-three-row" class="channel-hud-row"><span>FLOE 3</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+          <div id="channel-four-row" class="channel-hud-row"><span>CHANNEL 4</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
           <div class="hud-row"><span class="hud-label">Instability</span><span id="level-two-instability" class="hud-value">10%</span></div>
           <div class="hud-row"><span class="hud-label">Iceberg alert</span><span id="iceberg-warning" class="hud-value">CLEAR</span></div>
+        </div>
+        <div id="level-three-hud" class="level-two-hud">
+          <div class="hud-label">ROOM FRICTION</div>
+          <div class="room-hud-row" data-room="0"><span>ROOM 1</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="room-hud-row" data-room="1"><span>ROOM 2</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="room-hud-row" data-room="2"><span>ROOM 3</span><div class="meter channel-hud-meter"><span></span></div><b>ZERO</b></div>
+          <div class="room-hud-row" data-room="3"><span>ROOM 4</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="hud-row"><span class="hud-label">Pressure switch</span><span id="pressure-status" class="hud-value">OPEN</span></div>
+          <div class="hud-row"><span class="hud-label">Mechanical locks</span><span id="lock-status" class="hud-value">0 / 3 OPEN</span></div>
         </div>
         <div class="hud-row"><span class="hud-label">Exit gate</span><span id="gate-status" class="hud-value">LOCKED</span></div>
       </section>
@@ -359,9 +410,14 @@
         hud: document.getElementById("hud"),
         levelLink: document.getElementById("level-link"),
         levelTwoHud: document.getElementById("level-two-hud"),
+        levelThreeHud: document.getElementById("level-three-hud"),
         warning: document.getElementById("iceberg-warning"),
+        warningRow: document.querySelector("#level-two-hud .hud-row:last-child"),
         levelTwoInstability: document.getElementById("level-two-instability"),
-        channelRows: [1, 2, 3].map(n => document.querySelector(`#channel-${["one", "two", "three"][n - 1]}-row`)),
+        channelRows: [1, 2, 3, 4].map(n => document.querySelector(`#channel-${["one", "two", "three", "four"][n - 1]}-row`)),
+        roomRows: [...document.querySelectorAll(".room-hud-row")],
+        pressure: document.getElementById("pressure-status"),
+        locks: document.getElementById("lock-status"),
         instabilityRow: document.getElementById("instability-row"),
         frictionRow: document.getElementById("friction-row"),
         positionsRow: document.getElementById("positions-row"),
@@ -429,6 +485,57 @@
           ],
           instabilityLimit: 100,
           gateHoldTime: 1.8
+        },
+        3: {
+          id: 3,
+          title: "The Friction Divide",
+          exit: { x: 1235, y: 548 },
+          playerStart: { x: 96, y: 551 },
+          platforms: [
+            { x: 0, y: 590, w: 1280, h: 130 },
+            { x: 45, y: 446, w: 225, h: 18 },
+            { x: 370, y: 446, w: 205, h: 18, moving: true, minX: 358, maxX: 608, speed: 35, direction: 1 },
+            { x: 688, y: 446, w: 218, h: 18 },
+            { x: 1000, y: 446, w: 215, h: 18, moving: true, minX: 986, maxX: 1242, speed: 48, direction: -1 }
+          ],
+          rooms: [
+            { x: 0, w: 320, friction: "high", requiredFriction: "high", switchX: 220 },
+            { x: 320, w: 320, friction: "high", requiredFriction: "zero", switchX: 365 },
+            { x: 640, w: 320, friction: "zero", requiredFriction: "high", switchX: 685 },
+            { x: 960, w: 320, friction: "high", requiredFriction: "zero", switchX: 1000 }
+          ],
+          units: [
+            {
+              id: "A", room: 0, x: 160, y: 348, phase: 0,
+              targetCancellation: 90,
+              splitter: { id: "A", x: 95, y: 280, min: 44, max: 276, target: 0.64, color: "#51cfff", unit: 0, room: 0 },
+              channel: { x: 24, y: 475, w: 272, h: 78, amplitude: 13, direction: 1 }
+            },
+            {
+              id: "B", room: 1, x: 480, y: 348, phase: 1.1,
+              targetCancellation: 90,
+              splitter: { id: "B", x: 565, y: 280, min: 364, max: 596, target: 0.36, color: "#69f4df", unit: 1, room: 1 },
+              channel: { x: 344, y: 475, w: 272, h: 78, amplitude: 17, direction: -1 }
+            },
+            {
+              id: "C", room: 2, x: 800, y: 348, phase: 2.2,
+              targetCancellation: 90,
+              timedObstacle: { period: 9, activeDuration: 2.2, offset: 4.6 },
+              splitter: { id: "C", x: 720, y: 280, min: 684, max: 916, target: 0.68, color: "#91d5ff", unit: 2, room: 2 },
+              channel: { x: 664, y: 475, w: 272, h: 78, amplitude: 11, direction: 1 }
+            },
+            {
+              id: "D", room: 3, x: 1120, y: 348, phase: 2.2,
+              targetCancellation: 90,
+              timedObstacle: { period: 11, activeDuration: 2.4, offset: 7 },
+              splitter: { id: "D", x: 1032, y: 280, min: 1004, max: 1236, target: 0.62, color: "#c5d5ff", unit: 3, room: 3 },
+              channel: { x: 984, y: 475, w: 272, h: 78, amplitude: 15, direction: -1 }
+            }
+          ],
+          slidingBlock: { x: 392, y: 523, w: 48, h: 53, vx: 0, room: 1, minX: 326, maxX: 588 },
+          pressurePlate: { x: 550, y: 567, w: 76, h: 15 },
+          instabilityLimit: 100,
+          gateHoldTime: 1.6
         }
       };
 
@@ -602,14 +709,108 @@
         }
       }
 
+      class FrictionDivideSystem {
+        constructor(definition) {
+          this.units = definition.units.map((unit, index) => ({
+            ...unit,
+            index,
+            requiredFriction: definition.rooms[unit.room].requiredFriction,
+            splitter: { ...unit.splitter, vx: 0 },
+            channel: { ...unit.channel },
+            powered: false,
+            solved: false,
+            cancellation: 0,
+            stableTime: 0,
+            phaseOffset: 0,
+            obstructed: false,
+            warning: false
+          }));
+          this.splitters = this.units.map(unit => unit.splitter);
+          this.block = { ...definition.slidingBlock };
+          this.pressurePlate = { ...definition.pressurePlate };
+          this.pressureActive = false;
+          this.cancellation = 0;
+          this.powered = false;
+          this.gateOpen = 0;
+          this.gateStableTime = 0;
+        }
+
+        update(dt, roomFriction, time) {
+          this.pressureActive = this.block.x + this.block.w > this.pressurePlate.x
+            && this.block.x < this.pressurePlate.x + this.pressurePlate.w;
+
+          this.units.forEach((unit, index) => {
+            const splitter = unit.splitter;
+            const fraction = (splitter.x - splitter.min) / (splitter.max - splitter.min);
+            unit.phaseOffset = (fraction - splitter.target) * Math.PI * 2;
+            if (unit.timedObstacle) {
+              const phaseTime = (time + unit.timedObstacle.offset) % unit.timedObstacle.period;
+              unit.obstructed = phaseTime < unit.timedObstacle.activeDuration;
+              unit.warning = !unit.obstructed && unit.timedObstacle.period - phaseTime < 1.4;
+            }
+
+            const localMatch = Math.exp(-Math.abs(unit.phaseOffset) * .4);
+            let synchronization = 1;
+            if (index === 3) {
+              const priorPath = this.units[2];
+              synchronization = Math.exp(-Math.abs(
+                (unit.phaseOffset + unit.phase) - (priorPath.phaseOffset + priorPath.phase)
+              ) * .4);
+            }
+            const obstruction = unit.obstructed ? .32 : 1;
+            unit.cancellation = unit.solved ? 100 : unit.powered
+              ? Math.max(0, Math.min(100, 100 * localMatch * synchronization * obstruction))
+              : 0;
+
+            const dependencyMet = index === 0 || this.units[index - 1].solved;
+            const pressureMet = index !== 1 || this.pressureActive;
+            const roomStateMatches = roomFriction[unit.room] === this.definitionRequired(unit.room);
+            if (!unit.solved && unit.powered && dependencyMet && pressureMet && roomStateMatches
+              && !unit.obstructed && unit.cancellation >= unit.targetCancellation) {
+              unit.stableTime += dt;
+              if (unit.stableTime >= .9) {
+                unit.solved = true;
+                splitter.x = splitter.min + splitter.target * (splitter.max - splitter.min);
+                splitter.vx = 0;
+              }
+            } else if (!unit.solved) {
+              unit.stableTime = 0;
+            }
+          });
+          this.cancellation = this.units.reduce((sum, unit) => sum + unit.cancellation, 0) / this.units.length;
+          this.powered = this.units.some(unit => unit.powered);
+          if (this.units.every(unit => unit.solved) && this.pressureActive) {
+            this.gateStableTime += dt;
+            if (this.gateStableTime >= 1.1) this.gateOpen = Math.min(1, this.gateOpen + dt / 1.6);
+          } else {
+            this.gateStableTime = 0;
+          }
+        }
+
+        definitionRequired(roomIndex) {
+          return this.units.find(unit => unit.room === roomIndex).requiredFriction;
+        }
+
+        getAligned() {
+          return this.units.every(unit => unit.solved);
+        }
+      }
+
       class FjordLevel {
         constructor(definition) {
           this.definition = definition;
           this.levelId = definition.id;
           this.player = new Player(definition.playerStart);
-          this.machine = this.levelId === 2 ? new InterferometerArray(definition) : new Interferometer(definition);
+          this.machine = this.levelId === 3
+            ? new FrictionDivideSystem(definition)
+            : this.levelId === 2 ? new InterferometerArray(definition) : new Interferometer(definition);
+          this.roomFriction = this.levelId === 3 ? definition.rooms.map(room => room.friction) : null;
+          this.currentRoom = this.levelId === 3 ? 0 : null;
+          this.roomSwitches = this.levelId === 3
+            ? definition.rooms.map((room, index) => ({ room: index, x: room.switchX }))
+            : null;
           this.friction = "high";
-          this.instability = this.levelId === 2 ? 10 : 14;
+          this.instability = this.levelId === 2 ? 10 : this.levelId === 3 ? 8 : 14;
           this.draggedSplitter = null;
           this.dragPointerX = 0;
           this.dragTime = 0;
@@ -639,7 +840,13 @@
             up: this.keys.ArrowUp || this.keys.KeyW,
             down: this.keys.ArrowDown || this.keys.KeyS
           };
-          if (this.levelId === 2) this.updateMovingPlatforms(dt);
+          const previousPlayerX = this.player.x;
+          if (this.levelId === 2 || this.levelId === 3) this.updateMovingPlatforms(dt);
+          if (this.levelId === 3) {
+            this.currentRoom = this.getPlayerRoom();
+            this.friction = this.roomFriction[this.currentRoom];
+            this.updateSlidingBlock(dt);
+          }
           this.player.update(dt, input, this.friction, this.definition.platforms.slice(1), this.machine.gateOpen, this.definition.exit);
           if (this.levelId === 2) {
             this.updateFloes(dt);
@@ -649,6 +856,16 @@
             if (unsolvedPowered) this.instability = Math.min(100, this.instability + dt * (0.12 + unsolvedPowered * 0.13));
             else this.instability = Math.max(0, this.instability - dt * 1.8);
             this.checkFloeCollision();
+          } else if (this.levelId === 3) {
+            this.currentRoom = this.getPlayerRoom();
+            this.friction = this.roomFriction[this.currentRoom];
+            this.applyRoomLocks(previousPlayerX);
+            this.pushSlidingBlock(previousPlayerX);
+            this.updateDivideSplitterMotion(dt);
+            this.machine.update(dt, this.roomFriction, this.time);
+            const activeUnits = this.machine.units.filter(unit => unit.powered && !unit.solved);
+            if (activeUnits.length) this.instability = Math.min(100, this.instability + dt * (0.15 + activeUnits.length * 0.12));
+            else this.instability = Math.max(0, this.instability - dt * 1.6);
           } else {
             this.machine.update(dt);
             if (this.machine.powered && this.machine.cancellation < 92) {
@@ -670,6 +887,52 @@
             if (p.y > H) { p.y = -4; p.x = Math.random() * W; }
             if (p.x < 0) p.x = W;
             if (p.x > W) p.x = 0;
+          });
+        }
+
+        getPlayerRoom() {
+          const center = this.player.x + this.player.w / 2;
+          return Math.max(0, Math.min(3, Math.floor(center / 320)));
+        }
+
+        updateSlidingBlock(dt) {
+          const block = this.machine.block;
+          const damping = this.roomFriction[block.room] === "high" ? .2 : .985;
+          block.vx *= Math.pow(damping, dt * 60);
+          block.x += block.vx * dt;
+          if (block.x <= block.minX || block.x + block.w >= block.maxX) {
+            block.x = Math.max(block.minX, Math.min(block.maxX - block.w, block.x));
+            block.vx = 0;
+          }
+        }
+
+        pushSlidingBlock(previousPlayerX) {
+          const player = this.player;
+          const block = this.machine.block;
+          const overlapY = player.y + player.h > block.y && player.y < block.y + block.h;
+          if (!overlapY || player.x + player.w <= block.x || player.x >= block.x + block.w) return;
+          if (player.vx > 0 && previousPlayerX + player.w <= block.x + 2) {
+            block.vx = Math.max(block.vx, player.vx * (this.roomFriction[block.room] === "zero" ? .78 : .2));
+            player.x = block.x - player.w;
+          } else if (player.vx < 0 && previousPlayerX >= block.x + block.w - 2) {
+            block.vx = Math.min(block.vx, player.vx * (this.roomFriction[block.room] === "zero" ? .78 : .2));
+            player.x = block.x + block.w;
+          }
+        }
+
+        applyRoomLocks(previousPlayerX) {
+          [320, 640, 960].forEach((doorX, index) => {
+            const unlocked = index === 0 ? this.machine.units[0].solved
+              : index === 1 ? this.machine.units[1].solved && this.machine.pressureActive
+                : this.machine.units[2].solved;
+            if (unlocked) return;
+            if (this.player.vx >= 0 && previousPlayerX + this.player.w <= doorX && this.player.x + this.player.w > doorX) {
+              this.player.x = doorX - this.player.w;
+              this.player.vx = 0;
+            } else if (this.player.vx < 0 && previousPlayerX >= doorX && this.player.x < doorX) {
+              this.player.x = doorX;
+              this.player.vx = 0;
+            }
           });
         }
 
@@ -710,7 +973,10 @@
         updateMovingPlatforms(dt) {
           this.definition.platforms.filter(platform => platform.moving).forEach(platform => {
             const previousX = platform.x;
-            platform.x += platform.speed * platform.direction * dt;
+            const platformRoom = Math.max(0, Math.min(3, Math.floor((platform.x + platform.w / 2) / 320)));
+            const state = this.levelId === 3 ? this.roomFriction[platformRoom] : this.friction;
+            const frictionScale = this.levelId === 3 && state === "high" ? .32 : 1;
+            platform.x += platform.speed * frictionScale * platform.direction * dt;
             if (platform.x <= platform.minX) {
               platform.x = platform.minX;
               platform.direction = 1;
@@ -723,6 +989,21 @@
               && player.x + player.w > previousX && player.x < previousX + platform.w) {
               player.x += platform.x - previousX;
             }
+          });
+        }
+
+        updateDivideSplitterMotion(dt) {
+          this.machine.units.forEach(unit => {
+            const splitter = unit.splitter;
+            if (unit.solved || this.draggedSplitter === splitter.id) return;
+            splitter.x += splitter.vx * dt;
+            const drag = this.roomFriction[unit.room] === "high" ? .18 : .88;
+            splitter.vx *= Math.pow(drag, dt * 60);
+            if (splitter.x <= splitter.min || splitter.x >= splitter.max) {
+              splitter.x = Math.max(splitter.min, Math.min(splitter.max, splitter.x));
+              splitter.vx = 0;
+            }
+            if (Math.abs(splitter.vx) < 1) splitter.vx = 0;
           });
         }
 
@@ -741,12 +1022,18 @@
         finish(won, loseReason) {
           this.finished = true;
           this.won = won;
-          ui.endTitle.textContent = won ? (this.levelId === 2 ? "The floes fall silent" : "The fjord is silent") : "Signal lost";
+          ui.endTitle.textContent = won
+            ? this.levelId === 3 ? "The divide is synchronized" : this.levelId === 2 ? "The floes fall silent" : "The fjord is silent"
+            : "Signal lost";
           ui.endCopy.textContent = won
-            ? this.levelId === 2
+            ? this.levelId === 3
+              ? "All four rooms are tuned, the pressure plate is holding, and the final two paths are synchronized. The mechanical locks release and the exit is open."
+              : this.levelId === 2
               ? "All three channels are stable. You read the floe paths, alternated friction states, and opened the far gate."
               : "Both wave paths are in phase opposition. The channel is calm, the gate is open, and your first interferometer is tuned."
-            : loseReason || (this.levelId === 2
+            : loseReason || (this.levelId === 3
+              ? "The instability overwhelmed the divided facility. Retry, alternate the room friction states, and keep the pressure block on its plate."
+              : this.levelId === 2
               ? "The channel instability reached its limit. Reposition the splitters, wait for the floes to clear, and use both friction states."
               : "The ripples overwhelmed the channel. Restart and align both splitters with their cyan calibration marks.");
           document.getElementById("next-level-button").hidden = !(won && this.levelId === 1);
@@ -763,6 +1050,8 @@
           ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
           if (this.levelId === 2) {
             drawLevelTwo(this);
+          } else if (this.levelId === 3) {
+            drawLevelThree(this);
           } else {
             drawBackground(this);
             drawPlatforms(this);
@@ -1477,13 +1766,369 @@
         });
       }
 
+      function drawLevelThree(game) {
+        drawLevelThreeBackground(game);
+        drawLevelThreeChannels(game);
+        drawLevelThreePlatforms(game);
+        drawLevelThreeDoors(game);
+        drawLevelThreeSwitches(game);
+        drawLevelThreeBlock(game);
+        drawLevelThreeRigs(game);
+        drawGate(game);
+      }
+
+      function drawLevelThreeBackground(game) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#10283b");
+        sky.addColorStop(.42, "#557f91");
+        sky.addColorStop(1, "#b6d6d7");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+        drawMountain(0, 308, 315, "#41677b", "#e7f2ef", .18);
+        drawMountain(260, 321, 390, "#335b71", "#e7f2ef", .24);
+        drawMountain(590, 314, 390, "#466f81", "#ecf6f1", .2);
+        drawMountain(920, 323, 390, "#355d73", "#e7f4f0", .22);
+
+        const glow = ctx.createLinearGradient(0, 320, 0, 580);
+        glow.addColorStop(0, "#d5eeecaa");
+        glow.addColorStop(1, "#d5eeec00");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 320, W, 260);
+
+        ctx.fillStyle = "#183e52";
+        ctx.fillRect(0, 464, W, 120);
+        for (let x = 0; x < W; x += 32) {
+          const drift = Math.sin(game.time * 2.2 + x * .02) * 3;
+          ctx.fillStyle = x % 4 ? "#34788e" : "#62a9ba";
+          ctx.fillRect(x, 469 + drift, 18, 2);
+          ctx.fillStyle = "#b8e4e6";
+          ctx.fillRect(x + 11, 476 + drift, 8, 1);
+        }
+
+        game.definition.rooms.forEach((room, index) => {
+          const tint = game.roomFriction[index] === "high" ? "#a5ebff12" : "#ffc27d19";
+          ctx.fillStyle = tint;
+          ctx.fillRect(room.x + 5, 202, room.w - 10, 376);
+          ctx.strokeStyle = game.roomFriction[index] === "high" ? "#9deaff44" : "#ffc27d55";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(room.x + 7, 205, room.w - 14, 373);
+          ctx.fillStyle = "#132f40cc";
+          ctx.fillRect(room.x + 9, 215, room.w - 18, 30);
+          ctx.fillStyle = "#dbf4f5";
+          ctx.font = "700 10px Trebuchet MS";
+          ctx.textAlign = "left";
+          ctx.fillText(`PRESSURE ROOM ${index + 1}`, room.x + 20, 234);
+          ctx.fillStyle = game.roomFriction[index] === "high" ? "#7ce6ff" : "#ffbd79";
+          ctx.font = "700 8px Trebuchet MS";
+          ctx.textAlign = "right";
+          ctx.fillText(`${game.roomFriction[index].toUpperCase()} FRICTION`, room.x + room.w - 19, 234);
+
+          ctx.fillStyle = "#426471";
+          ctx.fillRect(room.x + 12, 258, room.w - 24, 9);
+          ctx.fillStyle = "#90bdc2";
+          ctx.fillRect(room.x + 17, 267, room.w - 34, 3);
+          for (let beam = room.x + 27; beam < room.x + room.w - 20; beam += 70) {
+            ctx.fillStyle = "#294b5a";
+            ctx.fillRect(beam, 267, 5, 40);
+            ctx.fillStyle = "#c5e0df";
+            ctx.fillRect(beam - 4, 305, 13, 3);
+          }
+        });
+
+        ctx.fillStyle = "#eaf5ef";
+        ctx.fillRect(0, 580, W, 12);
+        ctx.fillStyle = "#7e9fa4";
+        ctx.fillRect(0, 592, W, 5);
+        ctx.fillStyle = "#c8dddc";
+        for (let x = 0; x < W; x += 44) {
+          ctx.beginPath();
+          ctx.moveTo(x, 583); ctx.lineTo(x + 13, 574 + (x % 3) * 3); ctx.lineTo(x + 31, 583);
+          ctx.closePath(); ctx.fill();
+        }
+
+        const mist = ctx.createLinearGradient(0, 390, 0, 500);
+        mist.addColorStop(0, "#e5ffff00");
+        mist.addColorStop(1, "#e5ffff22");
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, 390, W, 110);
+      }
+
+      function drawLevelThreeChannels(game) {
+        game.machine.units.forEach((unit, index) => {
+          const ch = unit.channel;
+          const locked = !unit.powered && index > 0;
+          const edge = unit.solved ? "#78ffdc" : unit.obstructed ? "#ffb56f" : "#70d9ee";
+          roundRect(ch.x, ch.y, ch.w, ch.h, 10, "#092d42", edge);
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(ch.x + 3, ch.y + 3, ch.w - 6, ch.h - 6, 8);
+          ctx.clip();
+          const amplitude = ch.amplitude * (1 - unit.cancellation / 130) * (unit.obstructed ? 1.5 : 1);
+          for (let row = 0; row < 5; row++) {
+            const baseY = ch.y + 11 + row * 12;
+            ctx.beginPath();
+            for (let x = ch.x - 4; x <= ch.x + ch.w + 4; x += 4) {
+              const phase = (x * .045 * ch.direction) - game.time * 2.4 + row * .7 + unit.phase;
+              const waveMix = Math.sin(phase) + Math.sin(phase + unit.phaseOffset);
+              const y = baseY + Math.sin(phase) * amplitude + waveMix * (1 - unit.cancellation / 130) * 2.6;
+              if (x === ch.x - 4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = unit.solved ? "#81ffe0cc" : index % 2 ? "#65d6f0bb" : "#60c9e8bb";
+            ctx.lineWidth = row % 2 ? 1.2 : 1;
+            ctx.shadowColor = edge;
+            ctx.shadowBlur = unit.solved ? 9 : 3;
+            ctx.stroke();
+          }
+          ctx.shadowBlur = 0;
+          if (unit.obstructed) {
+            const shutterX = ch.x + ch.w / 2;
+            ctx.fillStyle = "#ffb76855";
+            ctx.fillRect(shutterX - 10, ch.y + 3, 20, ch.h - 6);
+            ctx.fillStyle = "#ffc67d";
+            ctx.fillRect(shutterX - 3, ch.y + 5, 6, ch.h - 10);
+            ctx.strokeStyle = "#ffe0a6";
+            ctx.lineWidth = 2;
+            for (let y = ch.y + 8; y < ch.y + ch.h - 5; y += 14) {
+              ctx.beginPath(); ctx.moveTo(shutterX - 12, y); ctx.lineTo(shutterX + 12, y + 7); ctx.stroke();
+            }
+          } else if (unit.warning) {
+            ctx.fillStyle = "#ffd08b";
+            ctx.font = "700 8px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("SHUTTER INBOUND", ch.x + ch.w / 2, ch.y + ch.h / 2 + 3);
+          }
+          ctx.restore();
+
+          ctx.fillStyle = "#daf3f5";
+          ctx.font = "700 8px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(`DIRECTIONAL CHANNEL ${unit.id} · AMP ${ch.amplitude}`, ch.x + ch.w / 2, ch.y - 7);
+          ctx.fillStyle = unit.solved ? "#7bffdb" : unit.obstructed ? "#ffd08b" : locked ? "#a2bac1" : "#9de9f2";
+          ctx.fillText(unit.solved ? "PHASE LOCKED" : unit.obstructed ? "TIMED SHUTTER" : locked ? "ENERGY LINK LOCKED" : `${Math.round(unit.cancellation)}% CANCELLATION`, ch.x + ch.w / 2, ch.y + ch.h + 12);
+
+          const arrowX = ch.x + ch.w / 2 + Math.sin(game.time * 1.5 + index) * 33;
+          const arrowDirection = ch.direction;
+          ctx.strokeStyle = "#d4fbff99";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(arrowX - arrowDirection * 7, ch.y + ch.h / 2);
+          ctx.lineTo(arrowX + arrowDirection * 7, ch.y + ch.h / 2);
+          ctx.lineTo(arrowX + arrowDirection * 2, ch.y + ch.h / 2 - 5);
+          ctx.moveTo(arrowX + arrowDirection * 7, ch.y + ch.h / 2);
+          ctx.lineTo(arrowX + arrowDirection * 2, ch.y + ch.h / 2 + 5);
+          ctx.stroke();
+        });
+      }
+
+      function drawLevelThreePlatforms(game) {
+        game.definition.platforms.forEach((platform, index) => {
+          if (index === 0) return;
+          const roomIndex = Math.max(0, Math.min(3, Math.floor((platform.x + platform.w / 2) / 320)));
+          const high = game.roomFriction[roomIndex] === "high";
+          roundRect(platform.x, platform.y, platform.w, platform.h, 5,
+            high ? "#526f7a" : "#796c62", platform.moving ? "#b5fff0" : "#d5e9e9");
+          ctx.fillStyle = high ? "#edf9f3" : "#ffdbb0";
+          ctx.fillRect(platform.x - 3, platform.y - 5, platform.w + 6, 6);
+          ctx.fillStyle = high ? "#a8c9cd" : "#d7b99d";
+          for (let x = platform.x + 14; x < platform.x + platform.w - 8; x += 34) {
+            ctx.fillRect(x, platform.y + 9, 17, 2);
+          }
+          if (platform.moving) {
+            ctx.fillStyle = "#e5fff7";
+            ctx.font = "700 7px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("FRICTION LIFT", platform.x + platform.w / 2, platform.y - 10);
+          }
+        });
+      }
+
+      function drawLevelThreeDoors(game) {
+        [320, 640, 960].forEach((x, index) => {
+          const unlocked = index === 0 ? game.machine.units[0].solved
+            : index === 1 ? game.machine.units[1].solved && game.machine.pressureActive
+              : game.machine.units[2].solved;
+          const y = 320;
+          ctx.fillStyle = "#2d4d5a";
+          ctx.fillRect(x - 9, y, 18, 260);
+          ctx.strokeStyle = unlocked ? "#72ffda" : "#b6cfd0";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x - 20, y + 12, 40, 226);
+          const panelShift = unlocked ? 42 : 0;
+          ctx.fillStyle = unlocked ? "#4c8b87" : "#4c6a73";
+          ctx.fillRect(x - 16, y + 18 - panelShift, 32, 214);
+          ctx.strokeStyle = unlocked ? "#aaffec" : "#91b5bd";
+          ctx.lineWidth = 2;
+          for (let line = -10; line <= 10; line += 10) {
+            ctx.beginPath();
+            ctx.moveTo(x + line, y + 25 - panelShift);
+            ctx.lineTo(x + line, y + 222 - panelShift);
+            ctx.stroke();
+          }
+          ctx.fillStyle = unlocked ? "#83ffdf" : "#ffd28b";
+          ctx.beginPath(); ctx.arc(x, y + 7, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#e6f4f2";
+          ctx.font = "700 7px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(unlocked ? `LOCK ${index + 1} OPEN` : `MECHANICAL LOCK ${index + 1}`, x, 305);
+        });
+      }
+
+      function drawLevelThreeSwitches(game) {
+        game.definition.rooms.forEach((room, index) => {
+          const state = game.roomFriction[index];
+          const high = state === "high";
+          ctx.save();
+          ctx.translate(room.switchX, 564);
+          ctx.fillStyle = "#273f4a";
+          roundRect(-19, -12, 38, 27, 4, "#273f4a", "#a9c5cb");
+          ctx.fillStyle = high ? "#71e5ff" : "#ffbd79";
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(0, -4, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#e4f2ee";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(high ? -9 : 9, -13); ctx.stroke();
+          ctx.fillStyle = "#eaf7f4";
+          ctx.font = "700 7px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(`ROOM ${index + 1} FRICTION`, 0, 25);
+          ctx.fillStyle = high ? "#8deaff" : "#ffd08b";
+          ctx.fillText(`${state.toUpperCase()} · SPACE / E`, 0, 35);
+          ctx.restore();
+        });
+      }
+
+      function drawLevelThreeBlock(game) {
+        const plate = game.machine.pressurePlate;
+        const active = game.machine.pressureActive;
+        ctx.fillStyle = active ? "#70ffdc99" : "#435e69";
+        ctx.shadowColor = active ? "#6effdb" : "transparent";
+        ctx.shadowBlur = active ? 16 : 0;
+        roundRect(plate.x, plate.y, plate.w, plate.h, 4, ctx.fillStyle, active ? "#aaffec" : "#9bb9bf");
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = active ? "#b5fff0" : "#c2d6d8";
+        ctx.font = "700 7px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.fillText(active ? "PRESSURE LINK LIVE" : "PRESSURE SWITCH", plate.x + plate.w / 2, plate.y - 5);
+
+        const block = game.machine.block;
+        ctx.save();
+        ctx.translate(block.x + block.w / 2, block.y + block.h / 2);
+        ctx.fillStyle = "#a9d2d7";
+        ctx.strokeStyle = "#edfffa";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-block.w / 2, block.h / 2);
+        ctx.lineTo(-block.w / 2 + 4, -block.h / 2 + 8);
+        ctx.lineTo(-10, -block.h / 2);
+        ctx.lineTo(block.w / 2 - 4, -block.h / 2 + 5);
+        ctx.lineTo(block.w / 2, block.h / 2);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#ecffff";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-10, -block.h / 2 + 4); ctx.lineTo(-2, -4); ctx.lineTo(-11, 2);
+        ctx.moveTo(7, -block.h / 2 + 7); ctx.lineTo(1, 0); ctx.lineTo(10, 6);
+        ctx.moveTo(-2, -4); ctx.lineTo(3, 10);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#f0fbf6";
+        ctx.font = "700 8px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.fillText("SLIDING ICE BLOCK", block.x + block.w / 2, block.y - 8);
+      }
+
+      function drawLevelThreeRigs(game) {
+        game.machine.units.forEach((unit, index) => {
+          const splitter = unit.splitter;
+          const targetX = splitter.min + splitter.target * (splitter.max - splitter.min);
+          const available = index === 0 || game.machine.units[index - 1].solved;
+          const live = unit.powered;
+
+          if (index < game.machine.units.length - 1) {
+            const next = game.machine.units[index + 1];
+            const transmission = unit.solved;
+            ctx.strokeStyle = transmission ? "#74ffdc" : "#527681";
+            ctx.lineWidth = transmission ? 3 : 2;
+            ctx.setLineDash(transmission ? [] : [5, 6]);
+            ctx.beginPath(); ctx.moveTo(unit.x + 34, unit.y); ctx.lineTo(next.x - 34, next.y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = transmission ? "#8bffe0" : "#8daeb5";
+            ctx.beginPath(); ctx.arc((unit.x + next.x) / 2, unit.y, transmission ? 5 : 3, 0, Math.PI * 2); ctx.fill();
+          }
+
+          ctx.strokeStyle = live ? unit.splitter.color : "#7f9fa8";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(unit.x, unit.y + 20); ctx.lineTo(splitter.x, splitter.y + 15); ctx.stroke();
+          ctx.strokeStyle = "#d1eef0";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(unit.x, unit.y + 20); ctx.lineTo(splitter.x, splitter.y + 15); ctx.stroke();
+
+          ctx.strokeStyle = "#b5cfd2";
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(splitter.min, splitter.y); ctx.lineTo(splitter.max, splitter.y); ctx.stroke();
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = "#7bffda";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(targetX, splitter.y - 17); ctx.lineTo(targetX, splitter.y + 17); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#a8fff0";
+          ctx.shadowColor = "#74ffe0";
+          ctx.shadowBlur = live ? 13 : 5;
+          ctx.beginPath(); ctx.arc(targetX, splitter.y - 22, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.save();
+          ctx.translate(splitter.x, splitter.y);
+          ctx.shadowColor = unit.splitter.color;
+          ctx.shadowBlur = live ? 14 : 6;
+          ctx.fillStyle = "#d9faff";
+          ctx.strokeStyle = unit.splitter.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-13, -15); ctx.lineTo(13, -15); ctx.lineTo(18, 0);
+          ctx.lineTo(13, 15); ctx.lineTo(-13, 15); ctx.lineTo(-18, 0); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#43899b";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(8, 8); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = "#e3f7f6";
+          ctx.font = "700 8px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(`WAVE-SPLITTER ${unit.id} · ${unit.requiredFriction.toUpperCase()}`, unit.x, splitter.y - 27);
+
+          ctx.fillStyle = "#203d4b";
+          ctx.strokeStyle = unit.solved ? "#78ffdc" : live ? "#8aeaff" : available ? "#9bbdc5" : "#607b84";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(unit.x, unit.y, 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = unit.solved ? "#72ffda" : live ? "#65d9ee" : available ? "#84aeb8" : "#54707b";
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = live ? 14 : 0;
+          ctx.beginPath(); ctx.arc(unit.x, unit.y, 10 + (live ? Math.sin(game.time * 3) * 1.5 : 0), 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ecf9f5";
+          ctx.font = "700 8px Trebuchet MS";
+          ctx.fillText(`UNIT ${index + 1}`, unit.x, unit.y + 44);
+          ctx.fillStyle = unit.solved ? "#78ffdc" : live ? "#94eaff" : "#b5cbd0";
+          ctx.fillText(unit.solved ? "PHASE LOCKED" : live ? "ENERGIZED" : available ? "SPACE TO POWER" : "WAVE LINK LOCKED", unit.x, unit.y + 56);
+        });
+      }
+
       function updateLevelChrome(game) {
         const second = game.levelId === 2;
-        ui.levelTitle.textContent = second ? "Level 2: The Shifting Floes" : "Level 1: The Silent Fjord";
-        ui.levelLink.textContent = second ? "← BACK TO LEVEL 1" : "PLAY LEVEL 2 →";
-        ui.hud.classList.toggle("level-two-mode", second);
-        ui.levelTwoHud.classList.toggle("visible", second);
-        ui.instabilityRow.style.display = second ? "none" : "";
+        const third = game.levelId === 3;
+        ui.levelTitle.textContent = third ? "Level 3: The Friction Divide" : second ? "Level 2: The Shifting Floes" : "Level 1: The Silent Fjord";
+        ui.levelLink.textContent = third ? "← BACK TO LEVEL 1" : second ? "PLAY LEVEL 3 →" : "PLAY LEVEL 2 →";
+        ui.hud.classList.toggle("level-two-mode", second || third);
+        ui.hud.classList.toggle("level-three-mode", third);
+        ui.levelTwoHud.classList.toggle("visible", second || third);
+        ui.levelThreeHud.classList.toggle("visible", third);
+        ui.warningRow.style.display = second ? "" : "none";
+        ui.instabilityRow.style.display = second || third ? "none" : "";
         ui.frictionRow.style.display = "";
         ui.positionsRow.style.display = "";
         ui.nextLevel.hidden = true;
@@ -1494,6 +2139,10 @@
         lastHudUpdate = game.time;
         if (game.levelId === 2) {
           drawLevelTwoHUD(game);
+          return;
+        }
+        if (game.levelId === 3) {
+          drawLevelThreeHUD(game);
           return;
         }
         const cancellation = Math.round(game.machine.cancellation);
@@ -1548,6 +2197,7 @@
 
         units.forEach((unit, index) => {
           const row = ui.channelRows[index];
+          row.firstElementChild.textContent = `FLOE ${index + 1}`;
           const meter = row.querySelector(".meter span");
           const status = row.querySelector("b");
           const value = Math.round(unit.cancellation);
@@ -1577,6 +2227,80 @@
         }
       }
 
+      function drawLevelThreeHUD(game) {
+        const units = game.machine.units;
+        const solved = units.filter(unit => unit.solved).length;
+        const cancellation = Math.round(game.machine.cancellation);
+        const openDoors = [
+          units[0].solved,
+          units[1].solved && game.machine.pressureActive,
+          units[2].solved
+        ].filter(Boolean).length;
+        ui.alignment.textContent = `${solved} / 4 ALIGNED`;
+        ui.alignment.className = "hud-value " + (solved === 4 ? "good" : solved ? "warn" : "");
+        ui.cancellation.textContent = `${cancellation}%`;
+        ui.levelTwoInstability.textContent = `${Math.round(game.instability)}%`;
+        ui.levelTwoInstability.className = "hud-value " + (game.instability > 70 ? "warn" : "");
+        ui.meter.style.width = `${cancellation}%`;
+        ui.meter.style.background = game.friction === "high"
+          ? "linear-gradient(90deg,#3baddd,#80ffe0)"
+          : "linear-gradient(90deg,#e1a061,#ffdc9b)";
+        ui.friction.textContent = `ROOM ${game.currentRoom + 1} · ${game.friction.toUpperCase()} FRICTION`;
+        ui.friction.className = "hud-value " + (game.friction === "high" ? "" : "warn");
+        ui.positions.textContent = units.map(unit => {
+          const splitter = unit.splitter;
+          return `${unit.id} ${Math.round((splitter.x - splitter.min) / (splitter.max - splitter.min) * 100)}%`;
+        }).join(" · ");
+        ui.gate.textContent = game.machine.gateOpen >= 1
+          ? "OPEN — REACH IT"
+          : `${Math.round(game.machine.gateOpen * 100)}% · LOCKED`;
+        ui.gate.className = "hud-value " + (game.machine.gateOpen > 0 ? "good" : "");
+        ui.pressure.textContent = game.machine.pressureActive ? "PRESSED · LINK LIVE" : "BLOCK ON PLATE";
+        ui.pressure.className = "hud-value " + (game.machine.pressureActive ? "good" : "warn");
+        ui.locks.textContent = `${openDoors} / 3 OPEN`;
+        ui.locks.className = "hud-value " + (openDoors === 3 ? "good" : "");
+
+        game.roomFriction.forEach((state, index) => {
+          const row = ui.roomRows[index];
+          const meter = row.querySelector(".meter span");
+          const status = row.querySelector("b");
+          const required = game.definition.rooms[index].requiredFriction;
+          meter.style.width = state === "high" ? "100%" : "36%";
+          meter.style.background = state === "high" ? "#70e5ff" : "#ffbc78";
+          status.textContent = `${state.toUpperCase()}${state === required ? " · SET" : " · SWITCH"}`;
+          status.style.color = state === required ? "#78ffdc" : "#ffd08b";
+        });
+
+        units.forEach((unit, index) => {
+          const row = ui.channelRows[index];
+          row.firstElementChild.textContent = `ROOM ${index + 1}`;
+          const meter = row.querySelector(".meter span");
+          const status = row.querySelector("b");
+          const value = Math.round(unit.cancellation);
+          meter.style.width = `${value}%`;
+          meter.style.background = unit.solved ? "#78ffdb" : unit.obstructed ? "#ffbd75" : "#62dafa";
+          status.textContent = unit.solved ? "STABLE" : unit.obstructed ? "SHUTTER" : unit.powered ? `${value}%` : "WAITING";
+          status.style.color = unit.solved ? "#77ffdb" : unit.obstructed ? "#ffd08b" : "#d8edf2";
+        });
+
+        const nextUnit = units.find(unit => !unit.solved);
+        if (!nextUnit) {
+          ui.tutorial.innerHTML = game.machine.gateOpen >= 1
+            ? "<strong>ALL PATHS SYNCHRONIZED.</strong> The final lock is open — reach the far exit."
+            : "<strong>ALL FOUR PATHS STABLE.</strong> Keep the pressure block on its plate while the exit lock cycles.";
+        } else if (nextUnit.index === 1 && !game.machine.pressureActive) {
+          ui.tutorial.innerHTML = "<strong>ROOM 2 · ZERO FRICTION.</strong> Activate the room switch, then push the ice block across the floor onto the pressure plate. Its momentum will carry it.";
+        } else if (nextUnit.index === 3) {
+          ui.tutorial.innerHTML = "<strong>FINAL PHASE SYNC.</strong> Switch Room 4 to zero friction. Match splitter D to its mark and synchronize it with the locked Room 3 path.";
+        } else if (game.roomFriction[nextUnit.room] !== nextUnit.requiredFriction) {
+          ui.tutorial.innerHTML = `<strong>ROOM ${nextUnit.room + 1} FRICTION.</strong> Use the local switch or <kbd>E</kbd> to set ${nextUnit.requiredFriction} friction, then align splitter ${nextUnit.id}.`;
+        } else if (nextUnit.obstructed || nextUnit.warning) {
+          ui.tutorial.innerHTML = `<strong>ROOM ${nextUnit.room + 1} SHUTTER ${nextUnit.obstructed ? "CLOSED" : "WARNING"}.</strong> Wait for the timed channel shutter to clear before locking the phase.`;
+        } else {
+          ui.tutorial.innerHTML = `<strong>ROOM ${nextUnit.room + 1} · SPLITTER ${nextUnit.id}.</strong> Drag to its cyan mark. ${nextUnit.requiredFriction} friction lets the splitter settle precisely.`;
+        }
+      }
+
       function canvasPoint(event) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -1589,8 +2313,8 @@
         if (level.paused || level.finished) return;
         const point = canvasPoint(event);
         const nearest = level.machine.splitters.find(s => Math.abs(point.x - s.x) < 28 && Math.abs(point.y - s.y) < 30
-          && (level.levelId !== 2 || level.machine.units[s.unit].powered && !level.machine.units[s.unit].solved));
-        if (nearest && (level.levelId === 2 || level.machine.powered)) {
+          && ((level.levelId !== 2 && level.levelId !== 3) || level.machine.units[s.unit].powered && !level.machine.units[s.unit].solved));
+        if (nearest && (level.levelId === 2 || level.levelId === 3 || level.machine.powered)) {
           level.draggedSplitter = nearest.id;
           level.dragPointerX = point.x;
           level.dragTime = performance.now() / 1000;
@@ -1612,7 +2336,8 @@
         const elapsed = Math.max(.001, now - level.dragTime);
         const delta = point.x - level.dragPointerX;
         splitter.x = Math.max(splitter.min, Math.min(splitter.max, point.x));
-        if (level.levelId === 2 && level.friction === "zero") {
+        const splitterFriction = level.levelId === 3 ? level.roomFriction[splitter.room] : level.friction;
+        if ((level.levelId === 2 || level.levelId === 3) && splitterFriction === "zero") {
           splitter.vx = Math.max(-35, Math.min(35, delta / elapsed * .04));
         } else {
           splitter.vx = 0;
@@ -1636,8 +2361,11 @@
         }
         if (level.finished || level.paused || event.repeat) return;
         if (key === "KeyE") {
-          setFriction(level.friction === "high" ? "zero" : "high");
-          if (level.friction === "zero" && !level.zeroFrictionShown) {
+          const currentFriction = level.levelId === 3 ? level.roomFriction[level.currentRoom] : level.friction;
+          setFriction(currentFriction === "high" ? "zero" : "high");
+          if (level.levelId === 3) {
+            level.showToast(`Room ${level.currentRoom + 1} set to ${level.friction} friction. Other rooms keep their own state.`);
+          } else if (level.friction === "zero" && !level.zeroFrictionShown) {
             level.zeroFrictionShown = true;
             level.showToast("Zero friction: let go of the keys and feel your momentum carry you. Press E to brake with high friction.");
           } else {
@@ -1654,12 +2382,16 @@
       window.addEventListener("blur", () => { level.keys = {}; });
       document.getElementById("resume-button").addEventListener("click", () => { level.paused = false; });
       document.getElementById("restart-button").addEventListener("click", restart);
-      document.getElementById("level-link").addEventListener("click", () => startLevel(level.levelId === 1 ? 2 : 1));
+      document.getElementById("level-link").addEventListener("click", () => startLevel(level.levelId === 3 ? 1 : level.levelId + 1));
       document.getElementById("next-level-button").addEventListener("click", () => startLevel(2));
 
       function interact() {
         if (level.levelId === 2) {
           interactLevelTwo();
+          return;
+        }
+        if (level.levelId === 3) {
+          interactLevelThree();
           return;
         }
         if (level.machine.powered) {
@@ -1697,7 +2429,44 @@
         level.showToast("Move beside a Floe Rig to power it or stand by a friction switch and press Space.");
       }
 
-      function setFriction(state) {
+      function interactLevelThree() {
+        const player = level.player;
+        const nearbySwitch = level.roomSwitches.find(item => Math.abs(player.x + player.w / 2 - item.x) < 44);
+        if (nearbySwitch) {
+          const current = level.roomFriction[nearbySwitch.room];
+          setFriction(current === "high" ? "zero" : "high", nearbySwitch.room);
+          level.showToast(`Room ${nearbySwitch.room + 1} friction switched to ${level.roomFriction[nearbySwitch.room]}. Adjacent rooms are unchanged.`);
+          updateHUDNow();
+          return;
+        }
+
+        const nearest = level.machine.units
+          .filter(unit => !unit.powered)
+          .sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x))[0];
+        if (nearest && Math.abs(player.x + player.w / 2 - nearest.x) < 92) {
+          if (nearest.index > 0 && !level.machine.units[nearest.index - 1].solved) {
+            level.showToast(`Mechanical lock engaged. Stabilize Room ${nearest.room + 1} before powering Unit ${nearest.id}.`);
+            return;
+          }
+          if (nearest.index === 1 && !level.machine.pressureActive) {
+            level.showToast("Unit B is pressure-locked. Switch Room 2 to zero friction and push the ice block onto its pressure plate.");
+            return;
+          }
+          nearest.powered = true;
+          level.showToast(`Interferometer ${nearest.id} energized. Required friction: ${nearest.requiredFriction}. Drag its splitter onto the cyan phase mark.`);
+          updateHUDNow();
+          return;
+        }
+        level.showToast("Move beside this room's switch or interferometer and press Space.");
+      }
+
+      function setFriction(state, roomIndex) {
+        if (level.levelId === 3) {
+          const room = roomIndex === undefined ? level.currentRoom : roomIndex;
+          level.roomFriction[room] = state;
+          if (room === level.currentRoom) level.friction = state;
+          return;
+        }
         level.friction = state;
         if (level.levelId === 2 && level.player) {
           level.machine.switches.forEach(item => {
