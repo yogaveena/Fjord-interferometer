@@ -81,6 +81,19 @@
       text-transform: uppercase;
     }
 
+    .level-link {
+      margin-top: 6px;
+      padding: 3px 6px;
+      border: 1px solid #6ccce866;
+      border-radius: 4px;
+      color: #b7eeff;
+      background: #12364a;
+      font: 700 8px "Trebuchet MS", "Segoe UI", sans-serif;
+      letter-spacing: .08em;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
     .hud {
       min-width: 254px;
       padding: 10px 12px;
@@ -99,6 +112,33 @@
     .hud-value { color: #e7f8ff; font-weight: 700; }
     .hud-value.good { color: #70ffd5; }
     .hud-value.warn { color: #ffd27b; }
+
+    .hud.level-two-mode {
+      min-width: 280px;
+      padding: 8px 10px;
+      font-size: 9px;
+    }
+
+    .hud.level-two-mode .hud-row { margin: 1px 0; }
+    .hud.level-two-mode .meter { height: 4px; margin: 2px 0 3px; }
+    .hud.level-two-mode .channel-hud-row { margin: 1px 0; font-size: 8px; }
+    .hud.level-two-mode .level-two-hud > .hud-label { font-size: 8px; }
+
+    .level-two-hud { display: none; }
+    .level-two-hud.visible { display: block; }
+
+    .channel-hud-row {
+      display: grid;
+      grid-template-columns: 35px 1fr 57px;
+      align-items: center;
+      gap: 7px;
+      margin: 4px 0;
+      color: #b8d2dc;
+      font-size: 9px;
+    }
+
+    .channel-hud-meter { height: 4px; margin: 0; }
+    .channel-hud-meter > span { transition: width .18s ease; }
 
     .meter {
       height: 5px;
@@ -252,14 +292,23 @@
       <header class="brand">
         <div class="eyebrow">FIELD NOTE 01 · NORWEGIAN COAST</div>
         <h1>Level 1: The Silent Fjord</h1>
+        <button id="level-link" class="level-link" type="button">PLAY LEVEL 2 →</button>
       </header>
-      <section class="hud" aria-live="polite">
+      <section id="hud" class="hud" aria-live="polite">
         <div class="hud-row"><span class="hud-label">Wave alignment</span><span id="alignment" class="hud-value">UNPOWERED</span></div>
         <div class="meter"><span id="meter-fill"></span></div>
         <div class="hud-row"><span class="hud-label">Cancellation</span><span id="cancellation" class="hud-value">0%</span></div>
-        <div class="hud-row"><span class="hud-label">Channel instability</span><span id="instability" class="hud-value">14%</span></div>
-        <div class="hud-row"><span class="hud-label">Room friction</span><span id="friction" class="hud-value">HIGH</span></div>
-        <div class="hud-row"><span class="hud-label">Splitter positions</span><span id="positions" class="hud-value">A 28% · B 72%</span></div>
+        <div id="instability-row" class="hud-row"><span class="hud-label">Channel instability</span><span id="instability" class="hud-value">14%</span></div>
+        <div id="friction-row" class="hud-row"><span class="hud-label">Room friction</span><span id="friction" class="hud-value">HIGH</span></div>
+        <div id="positions-row" class="hud-row"><span class="hud-label">Splitter positions</span><span id="positions" class="hud-value">A 28% · B 72%</span></div>
+        <div id="level-two-hud" class="level-two-hud">
+          <div class="hud-label">CHANNEL STABILITY</div>
+          <div id="channel-one-row" class="channel-hud-row"><span>FLOE 1</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+          <div id="channel-two-row" class="channel-hud-row"><span>FLOE 2</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+          <div id="channel-three-row" class="channel-hud-row"><span>FLOE 3</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+          <div class="hud-row"><span class="hud-label">Instability</span><span id="level-two-instability" class="hud-value">10%</span></div>
+          <div class="hud-row"><span class="hud-label">Iceberg alert</span><span id="iceberg-warning" class="hud-value">CLEAR</span></div>
+        </div>
         <div class="hud-row"><span class="hud-label">Exit gate</span><span id="gate-status" class="hud-value">LOCKED</span></div>
       </section>
     </div>
@@ -279,6 +328,7 @@
       <div class="modal">
         <h2 id="end-title">Channel stabilized</h2>
         <p id="end-copy"></p>
+        <button id="next-level-button" type="button" hidden>Continue to Level 2</button>
         <button id="restart-button" type="button">Restart level</button>
       </div>
     </div>
@@ -304,11 +354,23 @@
         pause: document.getElementById("pause-screen"),
         end: document.getElementById("end-screen"),
         endTitle: document.getElementById("end-title"),
-        endCopy: document.getElementById("end-copy")
+        endCopy: document.getElementById("end-copy"),
+        levelTitle: document.querySelector(".brand h1"),
+        hud: document.getElementById("hud"),
+        levelLink: document.getElementById("level-link"),
+        levelTwoHud: document.getElementById("level-two-hud"),
+        warning: document.getElementById("iceberg-warning"),
+        levelTwoInstability: document.getElementById("level-two-instability"),
+        channelRows: [1, 2, 3].map(n => document.querySelector(`#channel-${["one", "two", "three"][n - 1]}-row`)),
+        instabilityRow: document.getElementById("instability-row"),
+        frictionRow: document.getElementById("friction-row"),
+        positionsRow: document.getElementById("positions-row"),
+        nextLevel: document.getElementById("next-level-button")
       };
 
       const LEVELS = {
         1: {
+          id: 1,
           title: "The Silent Fjord",
           machine: { x: 640, y: 334 },
           channel: { x: 520, y: 494, w: 240, h: 92 },
@@ -325,6 +387,48 @@
           ],
           targetCancellation: 92,
           instabilityLimit: 100
+        },
+        2: {
+          id: 2,
+          title: "The Shifting Floes",
+          exit: { x: 1190, y: 430 },
+          playerStart: { x: 100, y: 406 },
+          platforms: [
+            { x: 0, y: 590, w: 1280, h: 130 },
+            { x: 72, y: 445, w: 352, h: 20 },
+            { x: 450, y: 445, w: 360, h: 20 },
+            { x: 836, y: 445, w: 340, h: 20 },
+            { x: 440, y: 474, w: 138, h: 18, moving: true, minX: 435, maxX: 726, speed: 43, direction: 1 }
+          ],
+          units: [
+            {
+              id: "A", x: 280, y: 344, requiredFriction: "high", phase: 0,
+              targetCancellation: 90,
+              splitter: { id: "A", x: 222, y: 286, min: 190, max: 365, target: 0.68, color: "#51cfff", unit: 0 },
+              channel: { x: 165, y: 490, w: 185, h: 77, amplitude: 13 },
+              floe: { min: 60, max: 520, x: 60, y: 524, w: 66, h: 35, speed: 35, direction: 1 }
+            },
+            {
+              id: "B", x: 640, y: 344, requiredFriction: "zero", phase: 1.8,
+              targetCancellation: 90,
+              splitter: { id: "B", x: 700, y: 286, min: 550, max: 730, target: 0.34, color: "#69f4df", unit: 1 },
+              channel: { x: 530, y: 490, w: 220, h: 77, amplitude: 17 },
+              floe: { min: 380, max: 910, x: 838, y: 524, w: 72, h: 35, speed: 55, direction: -1 }
+            },
+            {
+              id: "C", x: 1000, y: 344, requiredFriction: "high", phase: 3.2,
+              targetCancellation: 90,
+              splitter: { id: "C", x: 905, y: 286, min: 865, max: 1040, target: 0.72, color: "#91d5ff", unit: 2 },
+              channel: { x: 895, y: 490, w: 220, h: 77, amplitude: 11 },
+              floe: { min: 700, max: 1220, x: 704, y: 524, w: 60, h: 35, speed: 48, direction: 1 }
+            }
+          ],
+          switches: [
+            { id: "zero", x: 450, y: 552, state: "zero", used: false },
+            { id: "high", x: 835, y: 552, state: "high", used: false }
+          ],
+          instabilityLimit: 100,
+          gateHoldTime: 1.8
         }
       };
 
@@ -438,14 +542,77 @@
         }
       }
 
+      class InterferometerArray {
+        constructor(definition) {
+          this.units = definition.units.map(unit => ({
+            ...unit,
+            splitter: { ...unit.splitter },
+            floe: { ...unit.floe, warning: false, obstructed: false },
+            powered: false,
+            cancellation: 0,
+            stableTime: 0,
+            solved: false,
+            phaseError: Math.PI
+          }));
+          this.units.forEach(unit => { unit.splitter.vx = 0; });
+          this.splitters = this.units.map(unit => unit.splitter);
+          this.switches = definition.switches.map(item => ({ ...item }));
+          this.cancellation = 0;
+          this.powered = false;
+          this.gateOpen = 0;
+          this.gateStableTime = 0;
+          this.targetCancellation = 90;
+        }
+
+        update(dt, friction) {
+          this.units.forEach(unit => {
+            const splitter = unit.splitter;
+            const fraction = (splitter.x - splitter.min) / (splitter.max - splitter.min);
+            unit.phaseError = (fraction - splitter.target) * Math.PI * 2 + unit.phase;
+            const phaseMatch = Math.exp(-Math.abs(unit.phaseError - unit.phase) * 0.4);
+            const obstruction = unit.floe.obstructed ? 0.58 : 1;
+            unit.cancellation = unit.solved ? 100 : unit.powered ? Math.max(0, Math.min(100, 100 * phaseMatch * obstruction)) : 0;
+            const frictionMatch = friction === unit.requiredFriction;
+            if (!unit.solved && unit.powered && frictionMatch && !unit.floe.obstructed
+              && unit.cancellation >= unit.targetCancellation) {
+              unit.stableTime += dt;
+              if (unit.stableTime >= .85) {
+                unit.solved = true;
+                splitter.x = splitter.min + splitter.target * (splitter.max - splitter.min);
+                splitter.vx = 0;
+              }
+            } else if (!unit.solved) {
+              unit.stableTime = 0;
+            }
+          });
+          this.cancellation = this.units.reduce((sum, unit) => sum + unit.cancellation, 0) / this.units.length;
+          this.powered = this.units.some(unit => unit.powered);
+          const allSolved = this.units.every(unit => unit.solved);
+          const bothSwitchesUsed = this.switches.every(item => item.used);
+          if (allSolved && bothSwitchesUsed) {
+            this.gateStableTime += dt;
+            if (this.gateStableTime >= 1.2) this.gateOpen = Math.min(1, this.gateOpen + dt / 1.8);
+          } else {
+            this.gateStableTime = 0;
+          }
+        }
+
+        getAligned() {
+          return this.units.every(unit => unit.solved);
+        }
+      }
+
       class FjordLevel {
         constructor(definition) {
           this.definition = definition;
+          this.levelId = definition.id;
           this.player = new Player(definition.playerStart);
-          this.machine = new Interferometer(definition);
+          this.machine = this.levelId === 2 ? new InterferometerArray(definition) : new Interferometer(definition);
           this.friction = "high";
-          this.instability = 14;
+          this.instability = this.levelId === 2 ? 10 : 14;
           this.draggedSplitter = null;
+          this.dragPointerX = 0;
+          this.dragTime = 0;
           this.paused = false;
           this.finished = false;
           this.won = false;
@@ -460,6 +627,7 @@
             drift: Math.sin(i * 4.1) * 8
           }));
           this.keys = {};
+          updateLevelChrome(this);
         }
 
         update(dt) {
@@ -471,12 +639,23 @@
             up: this.keys.ArrowUp || this.keys.KeyW,
             down: this.keys.ArrowDown || this.keys.KeyS
           };
+          if (this.levelId === 2) this.updateMovingPlatforms(dt);
           this.player.update(dt, input, this.friction, this.definition.platforms.slice(1), this.machine.gateOpen, this.definition.exit);
-          this.machine.update(dt);
-          if (this.machine.powered && this.machine.cancellation < 92) {
-            this.instability = Math.min(100, this.instability + dt * (0.9 + (92 - this.machine.cancellation) * 0.018));
+          if (this.levelId === 2) {
+            this.updateFloes(dt);
+            this.updateSplitterMotion(dt);
+            this.machine.update(dt, this.friction);
+            const unsolvedPowered = this.machine.units.filter(unit => unit.powered && !unit.solved).length;
+            if (unsolvedPowered) this.instability = Math.min(100, this.instability + dt * (0.12 + unsolvedPowered * 0.13));
+            else this.instability = Math.max(0, this.instability - dt * 1.8);
+            this.checkFloeCollision();
           } else {
-            this.instability = Math.max(0, this.instability - dt * 2.6);
+            this.machine.update(dt);
+            if (this.machine.powered && this.machine.cancellation < 92) {
+              this.instability = Math.min(100, this.instability + dt * (0.9 + (92 - this.machine.cancellation) * 0.018));
+            } else {
+              this.instability = Math.max(0, this.instability - dt * 2.6);
+            }
           }
           if (this.instability >= this.definition.instabilityLimit) {
             this.finish(false);
@@ -494,13 +673,83 @@
           });
         }
 
-        finish(won) {
+        updateSplitterMotion(dt) {
+          this.machine.units.forEach(unit => {
+            const splitter = unit.splitter;
+            if (unit.solved || this.draggedSplitter === splitter.id) return;
+            splitter.x += splitter.vx * dt;
+            const drag = this.friction === "high" ? 0.18 : 0.88;
+            splitter.vx *= Math.pow(drag, dt * 60);
+            if (splitter.x <= splitter.min || splitter.x >= splitter.max) {
+              splitter.x = Math.max(splitter.min, Math.min(splitter.max, splitter.x));
+              splitter.vx = 0;
+            }
+            if (Math.abs(splitter.vx) < 1) splitter.vx = 0;
+          });
+        }
+
+        updateFloes(dt) {
+          this.machine.units.forEach(unit => {
+            const floe = unit.floe;
+            floe.x += floe.speed * floe.direction * dt;
+            if (floe.x <= floe.min) {
+              floe.x = floe.min;
+              floe.direction = 1;
+            } else if (floe.x + floe.w >= floe.max) {
+              floe.x = floe.max - floe.w;
+              floe.direction = -1;
+            }
+            const channel = unit.channel;
+            const floeCenter = floe.x + floe.w / 2;
+            floe.obstructed = Math.abs(floeCenter - (channel.x + channel.w / 2)) < channel.w * .14;
+            const distance = floe.direction > 0 ? channel.x - (floe.x + floe.w) : floe.x - (channel.x + channel.w);
+            floe.warning = !floe.obstructed && distance >= 0 && distance < 82;
+          });
+        }
+
+        updateMovingPlatforms(dt) {
+          this.definition.platforms.filter(platform => platform.moving).forEach(platform => {
+            const previousX = platform.x;
+            platform.x += platform.speed * platform.direction * dt;
+            if (platform.x <= platform.minX) {
+              platform.x = platform.minX;
+              platform.direction = 1;
+            } else if (platform.x + platform.w >= platform.maxX) {
+              platform.x = platform.maxX - platform.w;
+              platform.direction = -1;
+            }
+            const player = this.player;
+            if (player.y + player.h <= platform.y + 3 && player.y + player.h >= platform.y - 5
+              && player.x + player.w > previousX && player.x < previousX + platform.w) {
+              player.x += platform.x - previousX;
+            }
+          });
+        }
+
+        checkFloeCollision() {
+          const player = this.player;
+          const hit = this.machine.units.find(unit => {
+            const floe = unit.floe;
+            return player.x < floe.x + floe.w && player.x + player.w > floe.x
+              && player.y < floe.y + floe.h && player.y + player.h > floe.y;
+          });
+          if (hit) {
+            this.finish(false, `A moving glacier fragment struck you in channel ${hit.id}. Use the raised ice walks, heed the warning lights, and avoid the floe path.`);
+          }
+        }
+
+        finish(won, loseReason) {
           this.finished = true;
           this.won = won;
-          ui.endTitle.textContent = won ? "The fjord is silent" : "Signal lost";
+          ui.endTitle.textContent = won ? (this.levelId === 2 ? "The floes fall silent" : "The fjord is silent") : "Signal lost";
           ui.endCopy.textContent = won
-            ? "Both wave paths are in phase opposition. The channel is calm, the gate is open, and your first interferometer is tuned."
-            : "The ripples overwhelmed the channel. Restart and align both splitters with their cyan calibration marks.";
+            ? this.levelId === 2
+              ? "All three channels are stable. You read the floe paths, alternated friction states, and opened the far gate."
+              : "Both wave paths are in phase opposition. The channel is calm, the gate is open, and your first interferometer is tuned."
+            : loseReason || (this.levelId === 2
+              ? "The channel instability reached its limit. Reposition the splitters, wait for the floes to clear, and use both friction states."
+              : "The ripples overwhelmed the channel. Restart and align both splitters with their cyan calibration marks.");
+          document.getElementById("next-level-button").hidden = !(won && this.levelId === 1);
           ui.end.classList.add("visible");
         }
 
@@ -512,11 +761,15 @@
 
         render() {
           ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-          drawBackground(this);
-          drawPlatforms(this);
-          drawChannel(this);
-          drawRig(this);
-          drawGate(this);
+          if (this.levelId === 2) {
+            drawLevelTwo(this);
+          } else {
+            drawBackground(this);
+            drawPlatforms(this);
+            drawChannel(this);
+            drawRig(this);
+            drawGate(this);
+          }
           drawPlayer(this);
           drawSnow(this);
           drawHUD(this);
@@ -951,9 +1204,298 @@
         ctx.restore();
       }
 
+      function drawLevelTwo(game) {
+        drawLevelTwoBackground(game);
+        drawLevelTwoChannels(game);
+        drawLevelTwoPlatforms(game);
+        drawLevelTwoSwitches(game);
+        drawLevelTwoRigs(game);
+        drawLevelTwoFloes(game);
+        drawGate(game);
+      }
+
+      function drawLevelTwoBackground(game) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#102e43");
+        sky.addColorStop(.52, "#78a9b8");
+        sky.addColorStop(1, "#b8dadd");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+        const haze = ctx.createRadialGradient(660, 350, 40, 660, 350, 590);
+        haze.addColorStop(0, "#d5f7f333");
+        haze.addColorStop(1, "#d5f7f300");
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, 150, W, 440);
+
+        drawMountain(0, 350, 310, "#426d82", "#e7f5f2", .22);
+        drawMountain(212, 348, 355, "#557f90", "#e8f4f1", .18);
+        drawMountain(475, 355, 410, "#355e75", "#edf8f3", .24);
+        drawMountain(790, 351, 330, "#4a7588", "#e2f1f0", .2);
+        drawMountain(1030, 350, 300, "#385f76", "#e9f4f2", .22);
+
+        ctx.fillStyle = "#bedde0";
+        ctx.beginPath();
+        ctx.moveTo(0, 390);
+        ctx.bezierCurveTo(240, 368, 390, 406, 640, 380);
+        ctx.bezierCurveTo(890, 356, 1050, 410, 1280, 378);
+        ctx.lineTo(1280, 588); ctx.lineTo(0, 588); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = "#d9ece9";
+        ctx.beginPath();
+        ctx.moveTo(0, 431);
+        ctx.bezierCurveTo(250, 410, 450, 441, 680, 418);
+        ctx.bezierCurveTo(900, 397, 1080, 448, 1280, 415);
+        ctx.lineTo(1280, 586); ctx.lineTo(0, 586); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = "#143c50";
+        ctx.fillRect(0, 475, W, 106);
+        for (let x = 0; x < W; x += 38) {
+          const current = Math.sin(game.time * 2.2 + x * .02) * 3;
+          ctx.fillStyle = x % 3 ? "#39869a" : "#74bbcb";
+          ctx.fillRect(x, 476 + current, 22, 2);
+          ctx.fillStyle = "#d6f4f1";
+          ctx.fillRect(x + 10, 481 + current, 8, 1);
+        }
+
+        ctx.fillStyle = "#f3fbf5";
+        ctx.fillRect(0, 580, W, 19);
+        ctx.fillStyle = "#d8e9e7";
+        ctx.fillRect(0, 599, W, 4);
+        for (let i = 0; i < 17; i++) {
+          const x = (i * 83 + 17) % W;
+          ctx.beginPath();
+          ctx.ellipse(x, 585 + (i % 3) * 4, 17 + (i % 4) * 4, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawIceberg(54, 479, .48);
+        drawIceberg(1220, 472, .62);
+        ctx.globalAlpha = .35;
+        drawIceberg(613 + Math.sin(game.time * .18) * 26, 391, .34);
+        ctx.globalAlpha = 1;
+      }
+
+      function drawLevelTwoPlatforms(game) {
+        game.definition.platforms.forEach((platform, index) => {
+          if (index === 0) return;
+          const platformColor = platform.moving ? "#5b9ba0" : game.friction === "high" ? "#587d88" : "#816f65";
+          roundRect(platform.x, platform.y, platform.w, platform.h, 7, platformColor, "#e2f5ef");
+          ctx.fillStyle = platform.moving ? "#c4fff2" : game.friction === "high" ? "#f5fbf6" : "#ffe1bf";
+          ctx.fillRect(platform.x - 3, platform.y - 5, platform.w + 6, 7);
+          ctx.fillStyle = platform.moving ? "#d6fff5" : game.friction === "high" ? "#b6dadd" : "#e4c4a4";
+          for (let x = platform.x + 18; x < platform.x + platform.w - 8; x += 42) {
+            ctx.fillRect(x, platform.y + 9, 17, 2);
+          }
+          if (platform.moving) {
+            ctx.fillStyle = "#ebfff9";
+            ctx.font = "700 7px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("DRIFTING STEP", platform.x + platform.w / 2, platform.y - 9);
+          }
+        });
+        ctx.fillStyle = "#dff2ee";
+        ctx.font = "700 9px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.fillText("RAISED ICE WALK · STAY CLEAR OF THE FLOE PATHS", 636, 469);
+      }
+
+      function drawLevelTwoChannels(game) {
+        game.machine.units.forEach((unit, index) => {
+          const ch = unit.channel;
+          const floe = unit.floe;
+          const glow = unit.solved ? "#74ffdc" : unit.cancellation > 80 ? "#70dff4" : "#4bc5e6";
+          roundRect(ch.x, ch.y, ch.w, ch.h, 14, "#0a3046", glow);
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(ch.x + 3, ch.y + 3, ch.w - 6, ch.h - 6, 11);
+          ctx.clip();
+          const blocked = floe.obstructed;
+          const amp = ch.amplitude * (1 - unit.cancellation / 130) * (blocked ? 1.4 : 1);
+          for (let row = 0; row < 5; row++) {
+            const baseY = ch.y + 12 + row * 12;
+            ctx.beginPath();
+            for (let x = ch.x - 4; x <= ch.x + ch.w + 4; x += 4) {
+              const phase = x * .052 - game.time * (2 + index * .35) + row * .8 + unit.phase;
+              const y = baseY + Math.sin(phase) * amp;
+              if (x === ch.x - 4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = row % 2 ? "#61d5f0aa" : unit.solved ? "#8fffe0dd" : "#65cde8bb";
+            ctx.lineWidth = row % 2 ? 1.2 : 1;
+            ctx.shadowColor = glow;
+            ctx.shadowBlur = unit.solved ? 9 : 3;
+            ctx.stroke();
+          }
+          ctx.shadowBlur = 0;
+          if (unit.solved) {
+            ctx.fillStyle = "#72ffda44";
+            ctx.fillRect(ch.x + 12, ch.y + 35, ch.w - 24, 2);
+          }
+          if (blocked) {
+            ctx.fillStyle = "#071d2baa";
+            ctx.fillRect(ch.x + 8, ch.y + ch.h - 20, ch.w - 16, 14);
+            ctx.fillStyle = "#ffcf83";
+            ctx.font = "700 8px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("TEMPORARY OBSTRUCTION", ch.x + ch.w / 2, ch.y + ch.h - 10);
+          }
+          ctx.restore();
+          ctx.fillStyle = "#dff8fc";
+          ctx.font = "700 9px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(`CHANNEL ${unit.id} · AMP ${ch.amplitude}`, ch.x + ch.w / 2, ch.y - 7);
+          ctx.fillStyle = unit.solved ? "#8affdc" : unit.powered ? "#9deaff" : "#a8c9d1";
+          ctx.font = "700 8px Trebuchet MS";
+          ctx.fillText(unit.solved ? "STABLE" : unit.powered ? `${Math.round(unit.cancellation)}% CANCELLATION` : "RIG OFFLINE", ch.x + ch.w / 2, ch.y + ch.h + 12);
+        });
+      }
+
+      function drawLevelTwoSwitches(game) {
+        game.machine.switches.forEach(item => {
+          const active = game.friction === item.state;
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          ctx.fillStyle = "#334e58";
+          ctx.fillRect(-18, -8, 36, 20);
+          ctx.fillStyle = active ? item.state === "zero" ? "#ffc27d" : "#74ffda" : "#5c7881";
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = active ? 12 : 0;
+          ctx.beginPath(); ctx.arc(0, -4, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#c5e1e3";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, -4);
+          ctx.lineTo(item.state === "zero" ? 9 : -9, item.state === "zero" ? -13 : -12);
+          ctx.stroke();
+          ctx.fillStyle = item.used ? "#79ffdb" : "#eff9f4";
+          ctx.font = "700 8px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(item.state === "zero" ? "ZERO-FRICTION SWITCH" : "HIGH-FRICTION SWITCH", 0, 23);
+          ctx.fillStyle = item.used ? "#7affd8" : "#c2dbe0";
+          ctx.fillText(item.used ? "ENGAGED" : "SPACE TO ENGAGE", 0, 34);
+          ctx.restore();
+        });
+      }
+
+      function drawLevelTwoRigs(game) {
+        game.machine.units.forEach((unit, index) => {
+          const splitter = unit.splitter;
+          const targetX = splitter.min + splitter.target * (splitter.max - splitter.min);
+          const live = unit.powered;
+          ctx.strokeStyle = "#4e737e";
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(unit.x, unit.y + 16);
+          ctx.lineTo(splitter.x, splitter.y + 12);
+          ctx.stroke();
+          ctx.strokeStyle = live ? splitter.color : "#91b5bd";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(unit.x, unit.y + 16);
+          ctx.lineTo(splitter.x, splitter.y + 12);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#aecbd0";
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(splitter.min, splitter.y); ctx.lineTo(splitter.max, splitter.y); ctx.stroke();
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = "#7affdc";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(targetX, splitter.y - 17); ctx.lineTo(targetX, splitter.y + 17); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.save();
+          ctx.translate(splitter.x, splitter.y);
+          ctx.shadowColor = splitter.color;
+          ctx.shadowBlur = live ? 13 : 5;
+          ctx.fillStyle = "#dafaff";
+          ctx.strokeStyle = splitter.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-13, -14); ctx.lineTo(13, -14); ctx.lineTo(18, 0);
+          ctx.lineTo(13, 14); ctx.lineTo(-13, 14); ctx.lineTo(-18, 0); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#378ca2";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(8, 8); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = "#dcf6f7";
+          ctx.font = "700 9px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(`SPLITTER ${unit.id} · ${unit.requiredFriction.toUpperCase()}`, (splitter.min + splitter.max) / 2, splitter.y - 23);
+
+          const pulse = .65 + Math.sin(game.time * 3) * .12;
+          ctx.fillStyle = "#223f4c";
+          ctx.strokeStyle = unit.solved ? "#7affdc" : live ? "#8beaff" : "#9bbdc4";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(unit.x, unit.y, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = unit.solved ? "#76ffdc" : live ? "#66dcf5" : "#719eaa";
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = live ? 13 : 0;
+          ctx.beginPath(); ctx.arc(unit.x, unit.y, 9 + (live ? pulse : 0), 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#e7f8f6";
+          ctx.font = "700 9px Trebuchet MS";
+          ctx.fillText(`FLOE RIG ${unit.id}`, unit.x, unit.y + 43);
+          ctx.fillStyle = live ? "#80ffdc" : "#ffcb82";
+          ctx.font = "8px Trebuchet MS";
+          ctx.fillText(unit.solved ? "LOCKED · STABLE" : live ? "POWERED" : "SPACE TO POWER", unit.x, unit.y + 55);
+        });
+      }
+
+      function drawLevelTwoFloes(game) {
+        game.machine.units.forEach(unit => {
+          const floe = unit.floe;
+          const warning = floe.warning;
+          ctx.save();
+          ctx.translate(floe.x + floe.w / 2, floe.y + floe.h / 2);
+          if (warning) {
+            ctx.strokeStyle = `rgba(255, 190, 106, ${.55 + Math.sin(game.time * 8) * .25})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.ellipse(0, 1, floe.w * .72, 22, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = "#a9cfd5";
+          ctx.strokeStyle = warning ? "#ffc477" : "#e7f6f1";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-floe.w / 2, 8); ctx.lineTo(-floe.w / 2 + 11, -7);
+          ctx.lineTo(-8, -floe.h / 2); ctx.lineTo(7, -floe.h / 2 + 4);
+          ctx.lineTo(floe.w / 2 - 7, -4); ctx.lineTo(floe.w / 2, 8);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#eef9f4";
+          ctx.beginPath(); ctx.moveTo(-8, -floe.h / 2); ctx.lineTo(7, -floe.h / 2 + 4); ctx.lineTo(0, 1); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#70d9e8";
+          ctx.fillRect(-floe.w / 2 - 8, 12, floe.w + 16, 2);
+          ctx.restore();
+          if (warning) {
+            ctx.fillStyle = "#ffd08b";
+            ctx.font = "700 8px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("FLOE APPROACHING", floe.x + floe.w / 2, floe.y - 12);
+          }
+        });
+      }
+
+      function updateLevelChrome(game) {
+        const second = game.levelId === 2;
+        ui.levelTitle.textContent = second ? "Level 2: The Shifting Floes" : "Level 1: The Silent Fjord";
+        ui.levelLink.textContent = second ? "← BACK TO LEVEL 1" : "PLAY LEVEL 2 →";
+        ui.hud.classList.toggle("level-two-mode", second);
+        ui.levelTwoHud.classList.toggle("visible", second);
+        ui.instabilityRow.style.display = second ? "none" : "";
+        ui.frictionRow.style.display = "";
+        ui.positionsRow.style.display = "";
+        ui.nextLevel.hidden = true;
+      }
+
       function drawHUD(game) {
         if (game.time - lastHudUpdate < .12) return;
         lastHudUpdate = game.time;
+        if (game.levelId === 2) {
+          drawLevelTwoHUD(game);
+          return;
+        }
         const cancellation = Math.round(game.machine.cancellation);
         ui.alignment.textContent = !game.machine.powered ? "UNPOWERED" : game.machine.getAligned() ? "ALIGNED" : "MISALIGNED";
         ui.alignment.className = "hud-value " + (game.machine.getAligned() && game.machine.powered ? "good" : game.machine.powered ? "warn" : "");
@@ -980,6 +1522,61 @@
         }
       }
 
+      function drawLevelTwoHUD(game) {
+        const units = game.machine.units;
+        const solved = units.filter(unit => unit.solved).length;
+        const cancellation = Math.round(game.machine.cancellation);
+        ui.alignment.textContent = `${solved} / 3 STABLE`;
+        ui.alignment.className = "hud-value " + (solved === 3 ? "good" : solved ? "warn" : "");
+        ui.cancellation.textContent = `${cancellation}%`;
+        ui.levelTwoInstability.textContent = `${Math.round(game.instability)}%`;
+        ui.levelTwoInstability.className = "hud-value " + (game.instability > 70 ? "warn" : "");
+        ui.meter.style.width = `${cancellation}%`;
+        ui.meter.style.background = game.friction === "high"
+          ? "linear-gradient(90deg,#3baddd,#80ffe0)"
+          : "linear-gradient(90deg,#e1a061,#ffdc9b)";
+        ui.friction.textContent = game.friction === "high" ? "HIGH · GRIPPY" : "ZERO · SLIDING";
+        ui.friction.className = "hud-value " + (game.friction === "high" ? "" : "warn");
+        ui.positions.textContent = units.map(unit => {
+          const splitter = unit.splitter;
+          return `${unit.id} ${Math.round((splitter.x - splitter.min) / (splitter.max - splitter.min) * 100)}%`;
+        }).join(" · ");
+        ui.gate.textContent = game.machine.gateOpen >= 1
+          ? "OPEN — REACH IT"
+          : `${Math.round(game.machine.gateOpen * 100)}% · LOCKED`;
+        ui.gate.className = "hud-value " + (game.machine.gateOpen > 0 ? "good" : "");
+
+        units.forEach((unit, index) => {
+          const row = ui.channelRows[index];
+          const meter = row.querySelector(".meter span");
+          const status = row.querySelector("b");
+          const value = Math.round(unit.cancellation);
+          meter.style.width = `${value}%`;
+          meter.style.background = unit.solved ? "#78ffdb" : unit.floe.obstructed ? "#ffbd75" : "#62dafa";
+          status.textContent = unit.solved ? "STABLE" : unit.floe.obstructed ? "BLOCKED" : unit.powered ? `${value}%` : "WAITING";
+          status.style.color = unit.solved ? "#77ffdb" : unit.floe.obstructed ? "#ffd08b" : "#d8edf2";
+        });
+        const warning = units.find(unit => unit.floe.obstructed) || units.find(unit => unit.floe.warning);
+        ui.warning.textContent = !warning ? "CLEAR" : warning.floe.obstructed ? `CH ${warning.id} BLOCKED` : `CH ${warning.id} INBOUND`;
+        ui.warning.className = "hud-value " + (warning ? "warn" : "good");
+
+        const nextUnit = units.find(unit => !unit.solved);
+        if (!nextUnit) {
+          ui.tutorial.innerHTML = game.machine.gateOpen >= 1
+            ? "<strong>ALL CHANNELS STABLE.</strong> The exit is open — follow the raised ice walk to the far gate."
+            : "<strong>ALL THREE CHANNELS ARE STABLE.</strong> Both friction switches must be engaged before the gate opens.";
+        } else if (!nextUnit.powered) {
+          ui.tutorial.innerHTML = `<strong>CHANNEL ${nextUnit.id}.</strong> Follow the raised ice walk to Floe Rig ${nextUnit.id} and press <kbd>Space</kbd>. Avoid the moving floes below.`;
+        } else if (game.friction !== nextUnit.requiredFriction) {
+          const needed = nextUnit.requiredFriction === "zero" ? "zero-friction" : "high-friction";
+          ui.tutorial.innerHTML = `<strong>CHANNEL ${nextUnit.id} NEEDS ${needed.toUpperCase()}.</strong> Engage its friction switch with <kbd>Space</kbd> or toggle with <kbd>E</kbd>, then align splitter ${nextUnit.id}.`;
+        } else if (nextUnit.floe.obstructed) {
+          ui.tutorial.innerHTML = `<strong>CHANNEL ${nextUnit.id} OBSTRUCTED.</strong> Wait for its warning floe to pass, then fine-tune splitter ${nextUnit.id} under ${nextUnit.requiredFriction} friction.`;
+        } else {
+          ui.tutorial.innerHTML = `<strong>TUNE SPLITTER ${nextUnit.id}.</strong> Drag to its cyan mark and hold ${nextUnit.requiredFriction} friction until the channel stabilizes.`;
+        }
+      }
+
       function canvasPoint(event) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -991,12 +1588,18 @@
       canvas.addEventListener("pointerdown", event => {
         if (level.paused || level.finished) return;
         const point = canvasPoint(event);
-        const nearest = level.machine.splitters.find(s => Math.abs(point.x - s.x) < 28 && Math.abs(point.y - s.y) < 30);
-        if (nearest && level.machine.powered) {
+        const nearest = level.machine.splitters.find(s => Math.abs(point.x - s.x) < 28 && Math.abs(point.y - s.y) < 30
+          && (level.levelId !== 2 || level.machine.units[s.unit].powered && !level.machine.units[s.unit].solved));
+        if (nearest && (level.levelId === 2 || level.machine.powered)) {
           level.draggedSplitter = nearest.id;
+          level.dragPointerX = point.x;
+          level.dragTime = performance.now() / 1000;
+          nearest.vx = 0;
           canvas.setPointerCapture(event.pointerId);
-        } else if (!level.machine.powered) {
+        } else if (level.levelId !== 2 && !level.machine.powered) {
           level.showToast("Power the interferometer with Space before tuning its splitters.");
+        } else if (level.levelId === 2) {
+          level.showToast("Power an interferometer unit with Space before tuning its splitter.");
         }
       });
 
@@ -1005,7 +1608,17 @@
         const point = canvasPoint(event);
         const splitter = level.machine.splitters.find(s => s.id === level.draggedSplitter);
         if (!splitter) return;
+        const now = performance.now() / 1000;
+        const elapsed = Math.max(.001, now - level.dragTime);
+        const delta = point.x - level.dragPointerX;
         splitter.x = Math.max(splitter.min, Math.min(splitter.max, point.x));
+        if (level.levelId === 2 && level.friction === "zero") {
+          splitter.vx = Math.max(-35, Math.min(35, delta / elapsed * .04));
+        } else {
+          splitter.vx = 0;
+        }
+        level.dragPointerX = point.x;
+        level.dragTime = now;
       });
       canvas.addEventListener("pointerup", () => { level.draggedSplitter = null; });
       canvas.addEventListener("pointercancel", () => { level.draggedSplitter = null; });
@@ -1023,7 +1636,7 @@
         }
         if (level.finished || level.paused || event.repeat) return;
         if (key === "KeyE") {
-          level.friction = level.friction === "high" ? "zero" : "high";
+          setFriction(level.friction === "high" ? "zero" : "high");
           if (level.friction === "zero" && !level.zeroFrictionShown) {
             level.zeroFrictionShown = true;
             level.showToast("Zero friction: let go of the keys and feel your momentum carry you. Press E to brake with high friction.");
@@ -1041,8 +1654,14 @@
       window.addEventListener("blur", () => { level.keys = {}; });
       document.getElementById("resume-button").addEventListener("click", () => { level.paused = false; });
       document.getElementById("restart-button").addEventListener("click", restart);
+      document.getElementById("level-link").addEventListener("click", () => startLevel(level.levelId === 1 ? 2 : 1));
+      document.getElementById("next-level-button").addEventListener("click", () => startLevel(2));
 
       function interact() {
+        if (level.levelId === 2) {
+          interactLevelTwo();
+          return;
+        }
         if (level.machine.powered) {
           level.showToast("Interferometer online. Drag the glowing wave-splitters to calibrate the paths.");
           return;
@@ -1056,8 +1675,47 @@
         updateHUDNow();
       }
 
+      function interactLevelTwo() {
+        const player = level.player;
+        const nearbySwitch = level.machine.switches.find(item => Math.abs(player.x - item.x) < 80);
+        if (nearbySwitch) {
+          setFriction(nearbySwitch.state);
+          nearbySwitch.used = true;
+          level.showToast(`${nearbySwitch.state === "zero" ? "Zero" : "High"} friction switch engaged. Splitter ${nearbySwitch.state === "zero" ? "B" : "A / C"} requires this room state.`);
+          updateHUDNow();
+          return;
+        }
+        const nearest = level.machine.units
+          .filter(unit => !unit.powered)
+          .sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x))[0];
+        if (nearest && Math.abs(player.x - nearest.x) < 105 && Math.abs(player.y - nearest.y) < 150) {
+          nearest.powered = true;
+          level.showToast(`Floe Rig ${nearest.id} online. Drag splitter ${nearest.id} to its cyan mark; required state: ${nearest.requiredFriction} friction.`);
+          updateHUDNow();
+          return;
+        }
+        level.showToast("Move beside a Floe Rig to power it or stand by a friction switch and press Space.");
+      }
+
+      function setFriction(state) {
+        level.friction = state;
+        if (level.levelId === 2 && level.player) {
+          level.machine.switches.forEach(item => {
+            if (item.state === state && Math.abs(level.player.x - item.x) < 90) item.used = true;
+          });
+        }
+      }
+
       function restart() {
-        level = new FjordLevel(LEVELS[1]);
+        level = new FjordLevel(LEVELS[level.levelId]);
+        ui.end.classList.remove("visible");
+        ui.pause.classList.remove("visible");
+        lastHudUpdate = 0;
+        updateHUDNow();
+      }
+
+      function startLevel(id) {
+        level = new FjordLevel(LEVELS[id]);
         ui.end.classList.remove("visible");
         ui.pause.classList.remove("visible");
         lastHudUpdate = 0;
