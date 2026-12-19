@@ -100,3 +100,13 @@ The development process follows an organised workflow:
 - Test changes after each update.
 - Fix issues to maintain smooth gameplay.
 - Track project progress through GitHub commits.
+
+Browser Compatibility
+
+Fjord Interferometer is designed as a browser-based gaming project.
+
+- Uses standard web technologies.
+- Aims to support modern web browsers.
+- Provides a consistent gameplay layout.
+- Keeps interactions simple and accessible.
+- Focuses on smooth browser-based performance.
