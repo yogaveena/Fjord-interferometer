@@ -69,3 +69,13 @@ The main objective of Fjord Interferometer is to complete a series of challengin
 - Complete all stages to finish the adventure.
 
 The game encourages exploration, observation, and problem-solving.
+
+Future Enhancements
+
+The project can be expanded with the following improvements:
+
+- Introduce additional challenging levels.
+- Add new interactive puzzle elements.
+- Improve visual effects and animations.
+- Enhance sound and background ambience.
+- Refine gameplay based on testing and feedback.
