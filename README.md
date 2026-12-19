@@ -120,3 +120,13 @@ Performance is an important consideration in the development of Fjord Interferom
 - Optimise visual elements where possible.
 - Maintain smooth player interactions.
 - Test performance after major updates.
+
+Project Challenges
+
+Developing Fjord Interferometer involves several important challenges:
+
+- Designing engaging level-based puzzles.
+- Maintaining consistent gameplay across levels.
+- Organising code for easy maintenance.
+- Creating clear visual feedback.
+- Balancing scientific concepts with interactive gameplay.
