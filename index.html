@@ -152,6 +152,47 @@
     .hud.level-three-mode #level-three-hud > .hud-label { grid-column: 1 / -1; }
     .hud.level-three-mode #level-two-hud > .hud-row { grid-column: 1 / -1; }
 
+    .hud.level-four-mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 12px;
+      width: 470px;
+      min-width: 470px;
+      padding: 8px 10px;
+      font-size: 8px;
+    }
+
+    .hud.level-four-mode > .meter,
+    .hud.level-four-mode > #level-four-hud { grid-column: 1 / -1; }
+    .hud.level-four-mode .hud-row { margin: 0; }
+    .hud.level-four-mode #level-four-hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px 12px;
+      align-items: start;
+    }
+    .hud.level-four-mode #level-four-hud > .hud-label,
+    .hud.level-four-mode .calving-channel-grid { grid-column: 1 / -1; }
+    .calving-channel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 12px;
+    }
+    .calving-room-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 74px;
+      align-items: center;
+      gap: 5px;
+      color: #b8d2dc;
+      font-size: 8px;
+    }
+    .hud.level-four-mode .channel-hud-row {
+      grid-template-columns: 31px 1fr 45px;
+      gap: 5px;
+      margin: 0;
+      font-size: 8px;
+    }
+
     .level-two-hud { display: none; }
     .level-two-hud.visible { display: block; }
 
@@ -319,6 +360,9 @@
       .hud.level-three-mode { min-width: 0; width: 58%; padding: 6px; gap: 1px 5px; }
       .hud.level-three-mode #level-two-hud,
       .hud.level-three-mode #level-three-hud { column-gap: 5px; }
+      .hud.level-four-mode { min-width: 0; width: 64%; padding: 6px; gap: 1px 5px; }
+      .hud.level-four-mode #level-four-hud,
+      .hud.level-four-mode .calving-channel-grid { column-gap: 5px; }
       .bottomline { inset: auto 7px 7px; }
       .tutorial { max-width: 63%; padding: 7px; font-size: 8px; }
       .controls { padding: 5px; font-size: 7px; }
@@ -359,6 +403,24 @@
           <div class="room-hud-row" data-room="3"><span>ROOM 4</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
           <div class="hud-row"><span class="hud-label">Pressure switch</span><span id="pressure-status" class="hud-value">OPEN</span></div>
           <div class="hud-row"><span class="hud-label">Mechanical locks</span><span id="lock-status" class="hud-value">0 / 3 OPEN</span></div>
+        </div>
+        <div id="level-four-hud" class="level-two-hud">
+          <div class="hud-label">CHANNEL ALIGNMENT</div>
+          <div class="calving-channel-grid">
+            <div id="calving-channel-1" class="channel-hud-row"><span>NODE A</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+            <div id="calving-channel-2" class="channel-hud-row"><span>NODE B</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+            <div id="calving-channel-3" class="channel-hud-row"><span>NODE C</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+            <div id="calving-channel-4" class="channel-hud-row"><span>NODE D</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+            <div id="calving-channel-5" class="channel-hud-row"><span>NODE E</span><div class="meter channel-hud-meter"><span></span></div><b>WAITING</b></div>
+          </div>
+          <div class="hud-label">ROOM FRICTION</div>
+          <div class="calving-room-row" data-calving-room="0"><span>ROOM 1</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="calving-room-row" data-calving-room="1"><span>ROOM 2</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="calving-room-row" data-calving-room="2"><span>ROOM 3</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="hud-row"><span class="hud-label">Calving alert</span><span id="calving-warning" class="hud-value good">CLEAR</span></div>
+          <div class="hud-row"><span class="hud-label">Wave amplitude</span><span id="calving-amplitude" class="hud-value">CALM</span></div>
+          <div class="hud-row"><span class="hud-label">Instability</span><span id="calving-instability" class="hud-value">12%</span></div>
+          <div class="hud-row"><span class="hud-label">Puzzle objective</span><span id="calving-objective" class="hud-value">NODE A</span></div>
         </div>
         <div class="hud-row"><span class="hud-label">Exit gate</span><span id="gate-status" class="hud-value">LOCKED</span></div>
       </section>
@@ -411,11 +473,18 @@
         levelLink: document.getElementById("level-link"),
         levelTwoHud: document.getElementById("level-two-hud"),
         levelThreeHud: document.getElementById("level-three-hud"),
+        levelFourHud: document.getElementById("level-four-hud"),
         warning: document.getElementById("iceberg-warning"),
         warningRow: document.querySelector("#level-two-hud .hud-row:last-child"),
         levelTwoInstability: document.getElementById("level-two-instability"),
         channelRows: [1, 2, 3, 4].map(n => document.querySelector(`#channel-${["one", "two", "three", "four"][n - 1]}-row`)),
         roomRows: [...document.querySelectorAll(".room-hud-row")],
+        calvingRows: [1, 2, 3, 4, 5].map(n => document.getElementById(`calving-channel-${n}`)),
+        calvingRoomRows: [...document.querySelectorAll(".calving-room-row")],
+        calvingWarning: document.getElementById("calving-warning"),
+        calvingAmplitude: document.getElementById("calving-amplitude"),
+        calvingInstability: document.getElementById("calving-instability"),
+        calvingObjective: document.getElementById("calving-objective"),
         pressure: document.getElementById("pressure-status"),
         locks: document.getElementById("lock-status"),
         instabilityRow: document.getElementById("instability-row"),
@@ -536,6 +605,70 @@
           pressurePlate: { x: 550, y: 567, w: 76, h: 15 },
           instabilityLimit: 100,
           gateHoldTime: 1.6
+        },
+        4: {
+          id: 4,
+          title: "The Calving Passage",
+          exit: { x: 1235, y: 548 },
+          playerStart: { x: 52, y: 551 },
+          platforms: [
+            { x: 0, y: 590, w: 1280, h: 130 },
+            { x: 28, y: 446, w: 365, h: 18 },
+            { x: 440, y: 446, w: 385, h: 18 },
+            { x: 875, y: 446, w: 370, h: 18 },
+            { x: 472, y: 466, w: 132, h: 16, moving: true, minX: 458, maxX: 730, speed: 31, direction: 1 }
+          ],
+          rooms: [
+            { x: 0, w: 426, friction: "high", requiredFriction: "high", switchX: 205 },
+            { x: 426, w: 427, friction: "high", requiredFriction: "high", switchX: 638 },
+            { x: 853, w: 427, friction: "high", requiredFriction: "high", switchX: 920 }
+          ],
+          units: [
+            {
+              id: "A", room: 0, x: 135, y: 350, phase: 0.6,
+              targetCancellation: 90, requiredFriction: "high",
+              window: { period: 11, openDuration: 8.5, offset: 0 },
+              splitter: { id: "A", x: 75, y: 280, min: 40, max: 230, target: 0.66, color: "#51cfff", unit: 0, room: 0 },
+              channel: { x: 20, y: 482, w: 210, h: 82, amplitude: 12, direction: 1 }
+            },
+            {
+              id: "B", room: 0, x: 350, y: 350, phase: 1.4,
+              targetCancellation: 90, requiredFriction: "zero", pressureRequired: true,
+              window: { period: 11, openDuration: 8.5, offset: 1.6 },
+              splitter: { id: "B", x: 393, y: 280, min: 264, max: 410, target: 0.31, color: "#69f4df", unit: 1, room: 0 },
+              channel: { x: 250, y: 482, w: 210, h: 82, amplitude: 16, direction: -1 }
+            },
+            {
+              id: "C", room: 1, x: 570, y: 350, phase: 2.2,
+              targetCancellation: 90, requiredFriction: "high",
+              window: { period: 11, openDuration: 8.5, offset: 3.2 },
+              splitter: { id: "C", x: 500, y: 280, min: 470, max: 648, target: 0.68, color: "#91d5ff", unit: 2, room: 1 },
+              channel: { x: 480, y: 482, w: 210, h: 82, amplitude: 13, direction: 1 }
+            },
+            {
+              id: "D", room: 1, x: 790, y: 350, phase: 2.2,
+              targetCancellation: 90, requiredFriction: "zero",
+              window: { period: 11, openDuration: 8.5, offset: 4.8 },
+              splitter: { id: "D", x: 825, y: 280, min: 684, max: 840, target: 0.36, color: "#c5d5ff", unit: 3, room: 1 },
+              channel: { x: 710, y: 482, w: 210, h: 82, amplitude: 18, direction: -1 }
+            },
+            {
+              id: "E", room: 2, x: 1080, y: 350, phase: 2.2,
+              targetCancellation: 90, requiredFriction: "high", syncWith: [2, 3],
+              window: { period: 11, openDuration: 8.5, offset: 6.4 },
+              splitter: { id: "E", x: 990, y: 280, min: 900, max: 1205, target: 0.7, color: "#b1f5ee", unit: 4, room: 2 },
+              channel: { x: 940, y: 482, w: 240, h: 82, amplitude: 14, direction: 1 }
+            }
+          ],
+          icebergs: [
+            { id: "CALVING BERG", x: 744, minX: 480, maxX: 840, y: 509, w: 100, h: 39, period: 12, offset: 4.4, direction: 1, color: "#b9e3eb" },
+            { id: "SHEAR FLOE", x: 1213, minX: 930, maxX: 1260, y: 509, w: 70, h: 39, period: 14, offset: 6, direction: -1, color: "#d0e8e9" }
+          ],
+          slidingBlock: { x: 232, y: 524, w: 52, h: 52, vx: 0, room: 0, minX: 200, maxX: 370 },
+          pressurePlate: { x: 326, y: 567, w: 70, h: 15 },
+          amplitudeBurst: { period: 17, duration: 3, offset: 8 },
+          instabilityLimit: 100,
+          gateHoldTime: 1.8
         }
       };
 
@@ -796,21 +929,164 @@
         }
       }
 
+      class CalvingPassageSystem {
+        constructor(definition) {
+          this.burst = { ...definition.amplitudeBurst };
+          this.units = definition.units.map((unit, index) => ({
+            ...unit,
+            index,
+            splitter: { ...unit.splitter, vx: 0 },
+            channel: { ...unit.channel },
+            powered: false,
+            solved: false,
+            cancellation: 0,
+            stableTime: 0,
+            phaseOffset: 0,
+            reflectionPhase: 0,
+            obstructed: false,
+            warning: false,
+            windowOpen: true
+          }));
+          this.splitters = this.units.map(unit => unit.splitter);
+          this.icebergs = definition.icebergs.map(berg => ({ ...berg, warning: false, calvingFlash: 0 }));
+          this.block = { ...definition.slidingBlock };
+          this.pressurePlate = { ...definition.pressurePlate };
+          this.pressureActive = false;
+          this.waveBurst = false;
+          this.amplitudeScale = 1;
+          this.fragments = Array.from({ length: 20 }, (_, i) => ({
+            x: (i * 181 + 37) % W,
+            y: 486 + (i * 47) % 76,
+            size: 2 + i % 4,
+            speed: 10 + i % 8 * 3,
+            drift: Math.sin(i * 2.4) * 9
+          }));
+          this.cancellation = 0;
+          this.powered = false;
+          this.gateOpen = 0;
+          this.gateStableTime = 0;
+        }
+
+        update(dt, roomFriction, time) {
+          this.pressureActive = this.block.x + this.block.w > this.pressurePlate.x
+            && this.block.x < this.pressurePlate.x + this.pressurePlate.w;
+
+          const burst = this.definitionBurstPhase(time);
+          this.waveBurst = burst < 0;
+          this.amplitudeScale = this.waveBurst ? 1.7 : 1;
+
+          this.icebergs.forEach(berg => {
+            const phase = ((time + berg.offset) % berg.period) / berg.period;
+            const triangle = phase < .5 ? phase * 2 : (1 - phase) * 2;
+            const previousX = berg.x;
+            berg.x = berg.minX + (berg.maxX - berg.minX) * triangle;
+            berg.direction = berg.x >= previousX ? 1 : -1;
+            berg.calvingFlash = phase < .055 ? 1 - phase / .055 : 0;
+            berg.warning = this.units.some(unit => {
+              const center = unit.channel.x + unit.channel.w / 2;
+              return Math.abs(berg.x + berg.w / 2 - center) < 150 && !unit.obstructed;
+            });
+          });
+
+          this.units.forEach((unit, index) => {
+            const splitter = unit.splitter;
+            const fraction = (splitter.x - splitter.min) / (splitter.max - splitter.min);
+            unit.phaseOffset = (fraction - splitter.target) * Math.PI * 2;
+            const phase = ((time + unit.window.offset) % unit.window.period);
+            unit.windowOpen = phase < unit.window.openDuration;
+            unit.obstructedBy = this.icebergs.find(berg =>
+              berg.x < unit.channel.x + unit.channel.w && berg.x + berg.w > unit.channel.x
+              && berg.y < unit.channel.y + unit.channel.h && berg.y + berg.h > unit.channel.y
+            ) || null;
+            unit.obstructed = Boolean(unit.obstructedBy);
+            unit.reflectionPhase = unit.obstructed
+              ? Math.sin(time * 1.7 + unit.obstructedBy.offset) * .75
+              : 0;
+            unit.warning = !unit.windowOpen && unit.window.period - phase < 2
+              || !unit.obstructed && this.icebergs.some(berg =>
+                Math.abs(berg.x + berg.w / 2 - (unit.channel.x + unit.channel.w / 2)) < 130
+              );
+
+            const localMatch = Math.exp(-Math.abs(unit.phaseOffset + unit.reflectionPhase) * .4);
+            let synchronization = 1;
+            if (unit.syncWith) {
+              const priorPhase = unit.syncWith.reduce((sum, priorIndex) => {
+                const prior = this.units[priorIndex];
+                return sum + prior.phaseOffset + prior.phase;
+              }, 0) / unit.syncWith.length;
+              synchronization = Math.exp(-Math.abs(unit.phaseOffset + unit.phase - priorPhase) * .34);
+            }
+            const obstruction = unit.obstructed ? .3 : 1;
+            const opening = unit.windowOpen ? 1 : .68;
+            const storm = this.waveBurst ? .82 : 1;
+            unit.cancellation = unit.solved ? 100 : unit.powered
+              ? Math.max(0, Math.min(100, 100 * localMatch * synchronization * obstruction * opening * storm))
+              : 0;
+
+            const dependencyMet = index === 0 || this.units[index - 1].solved;
+            const pressureMet = !unit.pressureRequired || this.pressureActive;
+            const frictionMet = roomFriction[unit.room] === unit.requiredFriction;
+            if (!unit.solved && unit.powered && dependencyMet && pressureMet && frictionMet
+              && unit.windowOpen && !unit.obstructed && !this.waveBurst
+              && unit.cancellation >= unit.targetCancellation) {
+              unit.stableTime += dt;
+              if (unit.stableTime >= 1.05) {
+                unit.solved = true;
+                splitter.x = splitter.min + splitter.target * (splitter.max - splitter.min);
+                splitter.vx = 0;
+              }
+            } else if (!unit.solved) {
+              unit.stableTime = 0;
+            }
+          });
+
+          this.icebergs.forEach(berg => {
+            berg.warning = this.units.some(unit => unit.warning && Math.abs(
+              berg.x + berg.w / 2 - (unit.channel.x + unit.channel.w / 2)
+            ) < 170);
+          });
+          this.fragments.forEach(fragment => {
+            fragment.x += (fragment.speed + fragment.drift) * dt;
+            fragment.y += Math.sin(time * 1.4 + fragment.x * .015) * dt * 4;
+            if (fragment.x > W + 12) {
+              fragment.x = -12;
+              fragment.y = 486 + Math.random() * 76;
+            }
+          });
+
+          this.cancellation = this.units.reduce((sum, unit) => sum + unit.cancellation, 0) / this.units.length;
+          this.powered = this.units.some(unit => unit.powered);
+          if (this.units.every(unit => unit.solved) && this.pressureActive) {
+            this.gateStableTime += dt;
+            if (this.gateStableTime >= 1.2) this.gateOpen = Math.min(1, this.gateOpen + dt / 1.8);
+          } else {
+            this.gateStableTime = 0;
+          }
+        }
+
+        definitionBurstPhase(time) {
+          const burst = this.burst;
+          const phase = (time + burst.offset) % burst.period;
+          return phase < burst.duration ? -1 : phase;
+        }
+      }
+
       class FjordLevel {
         constructor(definition) {
           this.definition = definition;
           this.levelId = definition.id;
           this.player = new Player(definition.playerStart);
-          this.machine = this.levelId === 3
-            ? new FrictionDivideSystem(definition)
-            : this.levelId === 2 ? new InterferometerArray(definition) : new Interferometer(definition);
-          this.roomFriction = this.levelId === 3 ? definition.rooms.map(room => room.friction) : null;
-          this.currentRoom = this.levelId === 3 ? 0 : null;
-          this.roomSwitches = this.levelId === 3
+          this.machine = this.levelId === 4
+            ? new CalvingPassageSystem(definition)
+            : this.levelId === 3 ? new FrictionDivideSystem(definition)
+              : this.levelId === 2 ? new InterferometerArray(definition) : new Interferometer(definition);
+          this.roomFriction = this.levelId === 3 || this.levelId === 4 ? definition.rooms.map(room => room.friction) : null;
+          this.currentRoom = this.levelId === 3 || this.levelId === 4 ? 0 : null;
+          this.roomSwitches = this.levelId === 3 || this.levelId === 4
             ? definition.rooms.map((room, index) => ({ room: index, x: room.switchX }))
             : null;
           this.friction = "high";
-          this.instability = this.levelId === 2 ? 10 : this.levelId === 3 ? 8 : 14;
+          this.instability = this.levelId === 2 ? 10 : this.levelId === 3 ? 8 : this.levelId === 4 ? 12 : 14;
           this.draggedSplitter = null;
           this.dragPointerX = 0;
           this.dragTime = 0;
@@ -819,6 +1095,7 @@
           this.won = false;
           this.time = 0;
           this.toastTimer = 0;
+          this.impactCooldown = 0;
           this.zeroFrictionShown = false;
           this.snow = Array.from({ length: 92 }, (_, i) => ({
             x: (i * 197 + 31) % W,
@@ -841,8 +1118,8 @@
             down: this.keys.ArrowDown || this.keys.KeyS
           };
           const previousPlayerX = this.player.x;
-          if (this.levelId === 2 || this.levelId === 3) this.updateMovingPlatforms(dt);
-          if (this.levelId === 3) {
+          if (this.levelId === 2 || this.levelId === 3 || this.levelId === 4) this.updateMovingPlatforms(dt);
+          if (this.levelId === 3 || this.levelId === 4) {
             this.currentRoom = this.getPlayerRoom();
             this.friction = this.roomFriction[this.currentRoom];
             this.updateSlidingBlock(dt);
@@ -866,6 +1143,17 @@
             const activeUnits = this.machine.units.filter(unit => unit.powered && !unit.solved);
             if (activeUnits.length) this.instability = Math.min(100, this.instability + dt * (0.15 + activeUnits.length * 0.12));
             else this.instability = Math.max(0, this.instability - dt * 1.6);
+          } else if (this.levelId === 4) {
+            this.currentRoom = this.getPlayerRoom();
+            this.friction = this.roomFriction[this.currentRoom];
+            this.applyCalvingLocks(previousPlayerX);
+            this.pushSlidingBlock(previousPlayerX);
+            this.updateDivideSplitterMotion(dt);
+            this.machine.update(dt, this.roomFriction, this.time);
+            this.checkCalvingCollision(dt);
+            const activeUnits = this.machine.units.filter(unit => unit.powered && !unit.solved);
+            if (activeUnits.length) this.instability = Math.min(100, this.instability + dt * (0.18 + activeUnits.length * 0.12));
+            else this.instability = Math.max(0, this.instability - dt * 1.4);
           } else {
             this.machine.update(dt);
             if (this.machine.powered && this.machine.cancellation < 92) {
@@ -892,6 +1180,7 @@
 
         getPlayerRoom() {
           const center = this.player.x + this.player.w / 2;
+          if (this.levelId === 4) return Math.max(0, Math.min(2, Math.floor(center / (W / 3))));
           return Math.max(0, Math.min(3, Math.floor(center / 320)));
         }
 
@@ -925,6 +1214,22 @@
             const unlocked = index === 0 ? this.machine.units[0].solved
               : index === 1 ? this.machine.units[1].solved && this.machine.pressureActive
                 : this.machine.units[2].solved;
+            if (unlocked) return;
+            if (this.player.vx >= 0 && previousPlayerX + this.player.w <= doorX && this.player.x + this.player.w > doorX) {
+              this.player.x = doorX - this.player.w;
+              this.player.vx = 0;
+            } else if (this.player.vx < 0 && previousPlayerX >= doorX && this.player.x < doorX) {
+              this.player.x = doorX;
+              this.player.vx = 0;
+            }
+          });
+        }
+
+        applyCalvingLocks(previousPlayerX) {
+          [426, 853].forEach((doorX, index) => {
+            const unlocked = index === 0
+              ? this.machine.units[1].solved && this.machine.pressureActive
+              : this.machine.units[3].solved;
             if (unlocked) return;
             if (this.player.vx >= 0 && previousPlayerX + this.player.w <= doorX && this.player.x + this.player.w > doorX) {
               this.player.x = doorX - this.player.w;
@@ -973,9 +1278,11 @@
         updateMovingPlatforms(dt) {
           this.definition.platforms.filter(platform => platform.moving).forEach(platform => {
             const previousX = platform.x;
-            const platformRoom = Math.max(0, Math.min(3, Math.floor((platform.x + platform.w / 2) / 320)));
-            const state = this.levelId === 3 ? this.roomFriction[platformRoom] : this.friction;
-            const frictionScale = this.levelId === 3 && state === "high" ? .32 : 1;
+            const roomWidth = this.levelId === 4 ? W / 3 : 320;
+            const roomCount = this.levelId === 4 ? 3 : 4;
+            const platformRoom = Math.max(0, Math.min(roomCount - 1, Math.floor((platform.x + platform.w / 2) / roomWidth)));
+            const state = this.levelId === 3 || this.levelId === 4 ? this.roomFriction[platformRoom] : this.friction;
+            const frictionScale = (this.levelId === 3 || this.levelId === 4) && state === "high" ? .32 : 1;
             platform.x += platform.speed * frictionScale * platform.direction * dt;
             if (platform.x <= platform.minX) {
               platform.x = platform.minX;
@@ -1007,6 +1314,25 @@
           });
         }
 
+        checkCalvingCollision(dt) {
+          if (this.impactCooldown > 0) {
+            this.impactCooldown = Math.max(0, this.impactCooldown - dt);
+            return;
+          }
+          const player = this.player;
+          const hit = this.machine.icebergs.find(berg =>
+            player.x < berg.x + berg.w && player.x + player.w > berg.x
+            && player.y < berg.y + berg.h && player.y + player.h > berg.y
+          );
+          if (!hit) return;
+          const playerCenter = player.x + player.w / 2;
+          player.x = playerCenter < hit.x + hit.w / 2 ? hit.x - player.w - 3 : hit.x + hit.w + 3;
+          player.vx = playerCenter < hit.x + hit.w / 2 ? -120 : 120;
+          this.instability = Math.min(100, this.instability + 12);
+          this.impactCooldown = 2.4;
+          this.showToast(`${hit.id} impact! The warning pulse marks its path—stay on the high ice walk.`);
+        }
+
         checkFloeCollision() {
           const player = this.player;
           const hit = this.machine.units.find(unit => {
@@ -1023,15 +1349,20 @@
           this.finished = true;
           this.won = won;
           ui.endTitle.textContent = won
-            ? this.levelId === 3 ? "The divide is synchronized" : this.levelId === 2 ? "The floes fall silent" : "The fjord is silent"
+            ? this.levelId === 4 ? "The calving passage is calm"
+              : this.levelId === 3 ? "The divide is synchronized" : this.levelId === 2 ? "The floes fall silent" : "The fjord is silent"
             : "Signal lost";
           ui.endCopy.textContent = won
-            ? this.levelId === 3
+            ? this.levelId === 4
+              ? "All five interferometer nodes are synchronized, the pressure lock is engaged, and the reinforced exit is open."
+              : this.levelId === 3
               ? "All four rooms are tuned, the pressure plate is holding, and the final two paths are synchronized. The mechanical locks release and the exit is open."
               : this.levelId === 2
               ? "All three channels are stable. You read the floe paths, alternated friction states, and opened the far gate."
               : "Both wave paths are in phase opposition. The channel is calm, the gate is open, and your first interferometer is tuned."
-            : loseReason || (this.levelId === 3
+            : loseReason || (this.levelId === 4
+              ? "The fjord's instability overwhelmed the passage. Watch the calving warnings, wait for a clear channel, and stabilize each node in sequence."
+              : this.levelId === 3
               ? "The instability overwhelmed the divided facility. Retry, alternate the room friction states, and keep the pressure block on its plate."
               : this.levelId === 2
               ? "The channel instability reached its limit. Reposition the splitters, wait for the floes to clear, and use both friction states."
@@ -1052,6 +1383,8 @@
             drawLevelTwo(this);
           } else if (this.levelId === 3) {
             drawLevelThree(this);
+          } else if (this.levelId === 4) {
+            drawLevelFour(this);
           } else {
             drawBackground(this);
             drawPlatforms(this);
@@ -2112,24 +2445,309 @@
           ctx.shadowBlur = 0;
           ctx.fillStyle = "#ecf9f5";
           ctx.font = "700 8px Trebuchet MS";
-          ctx.fillText(`UNIT ${index + 1}`, unit.x, unit.y + 44);
+          ctx.fillText(game.levelId === 4 ? `NODE ${unit.id}` : `UNIT ${index + 1}`, unit.x, unit.y + 44);
           ctx.fillStyle = unit.solved ? "#78ffdc" : live ? "#94eaff" : "#b5cbd0";
           ctx.fillText(unit.solved ? "PHASE LOCKED" : live ? "ENERGIZED" : available ? "SPACE TO POWER" : "WAVE LINK LOCKED", unit.x, unit.y + 56);
+        });
+      }
+
+      function drawLevelFour(game) {
+        drawLevelFourBackground(game);
+        drawLevelFourChannels(game);
+        drawLevelFourPlatforms(game);
+        drawLevelFourDoors(game);
+        drawLevelThreeSwitches(game);
+        drawLevelThreeBlock(game);
+        drawLevelThreeRigs(game);
+        drawCalvingIcebergs(game);
+        drawGate(game);
+      }
+
+      function drawLevelFourBackground(game) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#071d31");
+        sky.addColorStop(.43, "#37677c");
+        sky.addColorStop(1, "#b9d8d9");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+        drawMountain(0, 340, 365, "#284d63", "#e7f4f0", .22);
+        drawMountain(245, 346, 425, "#355b70", "#e7f5f2", .2);
+        drawMountain(630, 343, 380, "#23485f", "#eaf7f2", .23);
+        drawMountain(940, 350, 390, "#345b70", "#edf7f0", .2);
+
+        const aurora = ctx.createRadialGradient(642, 214, 15, 642, 214, 630);
+        aurora.addColorStop(0, "#68c8d333");
+        aurora.addColorStop(1, "#68c8d300");
+        ctx.fillStyle = aurora;
+        ctx.fillRect(0, 70, W, 410);
+
+        for (let x = -24; x < W + 30; x += 74) {
+          const crack = Math.sin(game.time * .23 + x * .014);
+          ctx.strokeStyle = `rgba(222,248,245,${.16 + Math.max(0, crack) * .17})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, 355);
+          ctx.lineTo(x + 10 + crack * 7, 393);
+          ctx.lineTo(x - 7 + crack * 5, 414);
+          ctx.stroke();
+        }
+
+        game.definition.rooms.forEach((room, index) => {
+          const color = game.roomFriction[index] === "high" ? "#a5ebff12" : "#ffc27d19";
+          ctx.fillStyle = color;
+          ctx.fillRect(room.x + 5, 206, room.w - 10, 371);
+          ctx.strokeStyle = game.roomFriction[index] === "high" ? "#83dff044" : "#ffc27d44";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(room.x + 7, 208, room.w - 14, 368);
+          ctx.fillStyle = "#0c2938bb";
+          ctx.fillRect(room.x + 11, 216, room.w - 22, 29);
+          ctx.fillStyle = "#e3f6f2";
+          ctx.font = "700 9px Trebuchet MS";
+          ctx.textAlign = "left";
+          ctx.fillText(`CALVING ZONE ${index + 1}`, room.x + 20, 234);
+          ctx.fillStyle = game.roomFriction[index] === "high" ? "#76e5ff" : "#ffbe7b";
+          ctx.textAlign = "right";
+          ctx.fillText(`${game.roomFriction[index].toUpperCase()} FRICTION`, room.x + room.w - 17, 234);
+        });
+
+        ctx.fillStyle = "#153f53";
+        ctx.fillRect(0, 466, W, 114);
+        for (let x = 0; x < W; x += 32) {
+          const current = Math.sin(game.time * 2.4 + x * .027) * 4;
+          ctx.fillStyle = x % 4 ? "#337a8e" : "#4d9cae";
+          ctx.fillRect(x, 472 + current, 22, 2);
+          ctx.fillStyle = "#b1e6e9";
+          ctx.fillRect(x + 9, 480 + current, 11, 1);
+        }
+        ctx.fillStyle = "#d5e8e4";
+        ctx.fillRect(0, 580, W, 13);
+        ctx.fillStyle = "#f7fcf5";
+        ctx.fillRect(0, 576, W, 7);
+        ctx.fillStyle = "#bed7d8";
+        for (let x = 0; x < W; x += 38) {
+          ctx.beginPath();
+          ctx.moveTo(x, 580); ctx.lineTo(x + 13, 568 + (x % 3) * 3); ctx.lineTo(x + 29, 580);
+          ctx.closePath(); ctx.fill();
+        }
+
+        const fog = ctx.createLinearGradient(0, 370, 0, 480);
+        fog.addColorStop(0, "#dcffff00");
+        fog.addColorStop(1, "#d5faff2b");
+        ctx.fillStyle = fog;
+        ctx.fillRect(0, 370, W, 110);
+      }
+
+      function drawLevelFourChannels(game) {
+        game.machine.units.forEach(unit => {
+          const ch = unit.channel;
+          const edge = unit.solved ? "#78ffdc" : unit.obstructed ? "#ffb76f" : unit.warning ? "#ffd28b" : "#63d7eb";
+          roundRect(ch.x, ch.y, ch.w, ch.h, 10, "#082c40", edge);
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(ch.x + 3, ch.y + 3, ch.w - 6, ch.h - 6, 8);
+          ctx.clip();
+          const amp = ch.amplitude * game.machine.amplitudeScale
+            * (1 - unit.cancellation / 135) * (unit.obstructed ? 1.55 : 1);
+          for (let row = 0; row < 5; row++) {
+            const baseY = ch.y + 12 + row * 13;
+            ctx.beginPath();
+            for (let x = ch.x - 3; x <= ch.x + ch.w + 3; x += 4) {
+              const phase = x * .049 * ch.direction - game.time * 2.5 + row * .72 + unit.phase;
+              const reflected = Math.sin(phase + unit.phaseOffset + unit.reflectionPhase);
+              const y = baseY + (Math.sin(phase) + reflected * .62) * amp;
+              if (x === ch.x - 3) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = unit.solved ? "#80ffe0cc" : row % 2 ? "#61d5f0bb" : "#75eaf0bb";
+            ctx.lineWidth = row % 2 ? 1.2 : 1;
+            ctx.shadowColor = edge;
+            ctx.shadowBlur = unit.solved ? 9 : 3;
+            ctx.stroke();
+          }
+          ctx.shadowBlur = 0;
+          if (unit.obstructed) {
+            ctx.fillStyle = "#ffb76f3b";
+            ctx.fillRect(ch.x + 7, ch.y + 5, ch.w - 14, ch.h - 10);
+            ctx.fillStyle = "#ffd08b";
+            ctx.font = "700 7px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("BERG REFLECTION · HOLD", ch.x + ch.w / 2, ch.y + ch.h - 7);
+          } else if (game.machine.waveBurst) {
+            ctx.fillStyle = "#ffb76f28";
+            ctx.fillRect(ch.x + 7, ch.y + 5, ch.w - 14, ch.h - 10);
+            ctx.fillStyle = "#ffd08b";
+            ctx.font = "700 7px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("AMPLITUDE SURGE · WAIT", ch.x + ch.w / 2, ch.y + ch.h - 7);
+          } else if (unit.windowOpen) {
+            ctx.fillStyle = "#75ffe01d";
+            ctx.fillRect(ch.x + 7, ch.y + 5, ch.w - 14, ch.h - 10);
+            ctx.fillStyle = "#b4fff1";
+            ctx.font = "700 7px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("SAFE OPENING", ch.x + ch.w / 2, ch.y + ch.h - 7);
+          } else {
+            ctx.fillStyle = "#ffb76f33";
+            ctx.fillRect(ch.x + ch.w / 2 - 7, ch.y + 3, 14, ch.h - 6);
+            ctx.fillStyle = "#ffd08b";
+            ctx.font = "700 7px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("WAIT FOR OPENING", ch.x + ch.w / 2, ch.y + ch.h / 2 + 3);
+          }
+          game.machine.fragments.forEach(fragment => {
+            if (fragment.x >= ch.x && fragment.x <= ch.x + ch.w && fragment.y >= ch.y && fragment.y <= ch.y + ch.h) {
+              ctx.fillStyle = "#d7f7f4aa";
+              ctx.beginPath();
+              ctx.moveTo(fragment.x, fragment.y - fragment.size);
+              ctx.lineTo(fragment.x + fragment.size, fragment.y + fragment.size);
+              ctx.lineTo(fragment.x - fragment.size, fragment.y + fragment.size);
+              ctx.closePath();
+              ctx.fill();
+            }
+          });
+          ctx.restore();
+
+          ctx.fillStyle = "#e0f6f7";
+          ctx.font = "700 8px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(`CALVING CHANNEL ${unit.id} · AMP ${Math.round(ch.amplitude * game.machine.amplitudeScale)}`, ch.x + ch.w / 2, ch.y - 7);
+          ctx.fillStyle = unit.solved ? "#7cffdc" : unit.obstructed ? "#ffd08b" : "#a8d7e0";
+          ctx.fillText(unit.solved ? "PHASE STABLE" : unit.obstructed ? "BERG REFLECTION" : `${Math.round(unit.cancellation)}% CANCELLATION`, ch.x + ch.w / 2, ch.y + ch.h + 12);
+        });
+      }
+
+      function drawLevelFourPlatforms(game) {
+        game.definition.platforms.forEach((platform, index) => {
+          if (index === 0) return;
+          const roomIndex = Math.max(0, Math.min(2, Math.floor((platform.x + platform.w / 2) / (W / 3))));
+          const high = game.roomFriction[roomIndex] === "high";
+          roundRect(platform.x, platform.y, platform.w, platform.h, 5,
+            platform.moving ? "#5e9ba2" : high ? "#526f7a" : "#78695d", "#d9eeea");
+          ctx.fillStyle = high ? "#f0fbf6" : "#ffe0bb";
+          ctx.fillRect(platform.x - 3, platform.y - 5, platform.w + 6, 6);
+          ctx.fillStyle = high ? "#a8c9cd" : "#d7b99d";
+          for (let x = platform.x + 14; x < platform.x + platform.w - 8; x += 34) {
+            ctx.fillRect(x, platform.y + 9, 17, 2);
+          }
+          if (platform.moving) {
+            ctx.fillStyle = "#e7fff8";
+            ctx.font = "700 7px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("SLIDING ICE WALK", platform.x + platform.w / 2, platform.y - 9);
+          }
+        });
+      }
+
+      function drawLevelFourDoors(game) {
+        [426, 853].forEach((x, index) => {
+          const unlocked = index === 0
+            ? game.machine.units[1].solved && game.machine.pressureActive
+            : game.machine.units[3].solved;
+          ctx.fillStyle = "#253f4c";
+          ctx.fillRect(x - 8, 320, 16, 258);
+          ctx.strokeStyle = unlocked ? "#72ffda" : "#bfd5d4";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x - 18, 330, 36, 226);
+          const panelShift = unlocked ? 40 : 0;
+          ctx.fillStyle = unlocked ? "#4c8b87" : "#526c75";
+          ctx.fillRect(x - 14, 338 - panelShift, 28, 208);
+          ctx.strokeStyle = unlocked ? "#aaffec" : "#a5c4c7";
+          ctx.lineWidth = 2;
+          for (let offset = -8; offset <= 8; offset += 8) {
+            ctx.beginPath();
+            ctx.moveTo(x + offset, 344 - panelShift);
+            ctx.lineTo(x + offset, 540 - panelShift);
+            ctx.stroke();
+          }
+          ctx.fillStyle = unlocked ? "#83ffdf" : "#ffd28b";
+          ctx.beginPath(); ctx.arc(x, 323, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#e6f4f2";
+          ctx.font = "700 7px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(unlocked ? `BULKHEAD ${index + 1} OPEN` : `BULKHEAD ${index + 1} LOCKED`, x, 310);
+        });
+      }
+
+      function drawCalvingIcebergs(game) {
+        game.machine.icebergs.forEach(berg => {
+          const centerX = berg.x + berg.w / 2;
+          const centerY = berg.y + berg.h / 2;
+          ctx.save();
+          ctx.translate(centerX, centerY);
+          if (berg.warning || berg.calvingFlash > 0) {
+            ctx.strokeStyle = `rgba(255, 186, 111, ${.55 + Math.sin(game.time * 8) * .22})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, 4, berg.w * .72, 30, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = berg.color;
+          ctx.strokeStyle = berg.warning ? "#ffc77e" : "#edfffa";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-berg.w * .52, 13);
+          ctx.lineTo(-berg.w * .4, -7);
+          ctx.lineTo(-berg.w * .2, -berg.h * .48);
+          ctx.lineTo(-3, -berg.h * .28);
+          ctx.lineTo(berg.w * .1, -berg.h * .56);
+          ctx.lineTo(berg.w * .27, -berg.h * .25);
+          ctx.lineTo(berg.w * .43, -berg.h * .43);
+          ctx.lineTo(berg.w * .54, 13);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#f1fbf7";
+          ctx.beginPath();
+          ctx.moveTo(-berg.w * .2, -berg.h * .48);
+          ctx.lineTo(-3, -berg.h * .28);
+          ctx.lineTo(berg.w * .1, -berg.h * .56);
+          ctx.lineTo(berg.w * .04, -3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#6cc5d2";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-berg.w * .1, -berg.h * .08);
+          ctx.lineTo(-4, 5);
+          ctx.lineTo(-berg.w * .16, 15);
+          ctx.moveTo(berg.w * .24, -berg.h * .18);
+          ctx.lineTo(berg.w * .1, 1);
+          ctx.stroke();
+          ctx.fillStyle = "#4b8fa0";
+          ctx.fillRect(-berg.w * .52, 13, berg.w * 1.04, 6);
+          ctx.restore();
+          if (berg.warning) {
+            ctx.fillStyle = "#ffd08b";
+            ctx.font = "700 8px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText(`${berg.id} · CAUTION`, centerX, berg.y - 10);
+          }
+          if (berg.calvingFlash > 0) {
+            ctx.strokeStyle = `rgba(232,255,247,${berg.calvingFlash})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX - 20, berg.y - 20);
+            ctx.lineTo(centerX - 7, berg.y + 5);
+            ctx.lineTo(centerX + 4, berg.y - 6);
+            ctx.lineTo(centerX + 18, berg.y + 16);
+            ctx.stroke();
+          }
         });
       }
 
       function updateLevelChrome(game) {
         const second = game.levelId === 2;
         const third = game.levelId === 3;
-        ui.levelTitle.textContent = third ? "Level 3: The Friction Divide" : second ? "Level 2: The Shifting Floes" : "Level 1: The Silent Fjord";
-        ui.levelLink.textContent = third ? "← BACK TO LEVEL 1" : second ? "PLAY LEVEL 3 →" : "PLAY LEVEL 2 →";
-        ui.hud.classList.toggle("level-two-mode", second || third);
+        const fourth = game.levelId === 4;
+        ui.levelTitle.textContent = fourth ? "Level 4: The Calving Passage" : third ? "Level 3: The Friction Divide" : second ? "Level 2: The Shifting Floes" : "Level 1: The Silent Fjord";
+        ui.levelLink.textContent = fourth ? "← BACK TO LEVEL 1" : third ? "PLAY LEVEL 4 →" : second ? "PLAY LEVEL 3 →" : "PLAY LEVEL 2 →";
+        ui.hud.classList.toggle("level-two-mode", second || third || fourth);
         ui.hud.classList.toggle("level-three-mode", third);
+        ui.hud.classList.toggle("level-four-mode", fourth);
         ui.levelTwoHud.classList.toggle("visible", second || third);
         ui.levelThreeHud.classList.toggle("visible", third);
+        ui.levelFourHud.classList.toggle("visible", fourth);
         ui.warningRow.style.display = second ? "" : "none";
-        ui.instabilityRow.style.display = second || third ? "none" : "";
-        ui.frictionRow.style.display = "";
+        ui.instabilityRow.style.display = second || third || fourth ? "none" : "";
+        ui.frictionRow.style.display = fourth ? "none" : "";
         ui.positionsRow.style.display = "";
         ui.nextLevel.hidden = true;
       }
@@ -2143,6 +2761,10 @@
         }
         if (game.levelId === 3) {
           drawLevelThreeHUD(game);
+          return;
+        }
+        if (game.levelId === 4) {
+          drawLevelFourHUD(game);
           return;
         }
         const cancellation = Math.round(game.machine.cancellation);
@@ -2301,6 +2923,94 @@
         }
       }
 
+      function drawLevelFourHUD(game) {
+        const units = game.machine.units;
+        const solved = units.filter(unit => unit.solved).length;
+        const cancellation = Math.round(game.machine.cancellation);
+        const nextUnit = units.find(unit => !unit.solved);
+        ui.alignment.textContent = `${solved} / 5 STABLE`;
+        ui.alignment.className = "hud-value " + (solved === 5 ? "good" : solved ? "warn" : "");
+        ui.cancellation.textContent = `${cancellation}%`;
+        ui.meter.style.width = `${cancellation}%`;
+        ui.meter.style.background = game.machine.waveBurst
+          ? "linear-gradient(90deg,#ff9c6a,#ffd68e)"
+          : "linear-gradient(90deg,#3baddd,#80ffe0)";
+        ui.friction.textContent = `ROOM ${game.currentRoom + 1} · ${game.friction.toUpperCase()} FRICTION`;
+        ui.friction.className = "hud-value " + (game.friction === "high" ? "" : "warn");
+        ui.positions.textContent = units.map(unit => {
+          const splitter = unit.splitter;
+          return `${unit.id} ${Math.round((splitter.x - splitter.min) / (splitter.max - splitter.min) * 100)}%`;
+        }).join(" · ");
+        ui.gate.textContent = game.machine.gateOpen >= 1
+          ? "OPEN — REACH IT"
+          : `${Math.round(game.machine.gateOpen * 100)}% · LOCKED`;
+        ui.gate.className = "hud-value " + (game.machine.gateOpen > 0 ? "good" : "");
+        ui.calvingInstability.textContent = `${Math.round(game.instability)}%`;
+        ui.calvingInstability.className = "hud-value " + (game.instability > 70 ? "warn" : "");
+
+        units.forEach((unit, index) => {
+          const row = ui.calvingRows[index];
+          const meter = row.querySelector(".meter span");
+          const status = row.querySelector("b");
+          const value = Math.round(unit.cancellation);
+          row.firstElementChild.textContent = `NODE ${unit.id}`;
+          meter.style.width = `${value}%`;
+          meter.style.background = unit.solved ? "#78ffdb" : unit.obstructed ? "#ffbd75" : "#62dafa";
+          status.textContent = unit.solved ? "STABLE"
+            : unit.obstructed ? "BERG"
+              : !unit.windowOpen || game.machine.waveBurst ? "WAIT"
+                : unit.powered ? `${value}%` : "WAITING";
+          status.style.color = unit.solved ? "#77ffdb" : unit.obstructed ? "#ffd08b" : "#d8edf2";
+        });
+
+        game.roomFriction.forEach((state, index) => {
+          const row = ui.calvingRoomRows[index];
+          const meter = row.querySelector(".meter span");
+          const status = row.querySelector("b");
+          const roomUnit = units.find(unit => !unit.solved && unit.room === index)
+            || [...units].reverse().find(unit => unit.room === index);
+          const required = roomUnit ? roomUnit.requiredFriction : "high";
+          const matches = state === required;
+          meter.style.width = state === "high" ? "100%" : "36%";
+          meter.style.background = state === "high" ? "#70e5ff" : "#ffbc78";
+          status.textContent = `${state.toUpperCase()} · ${matches ? "SET" : "SWITCH"}`;
+          status.style.color = matches ? "#78ffdc" : "#ffd08b";
+        });
+
+        const blockedUnit = units.find(unit => !unit.solved && unit.obstructed);
+        const warnedBerg = game.machine.icebergs.find(berg => berg.warning);
+        ui.calvingWarning.textContent = blockedUnit
+          ? `NODE ${blockedUnit.id} BLOCKED`
+          : warnedBerg ? `${warnedBerg.id} INBOUND` : "CLEAR";
+        ui.calvingWarning.className = "hud-value " + (blockedUnit || warnedBerg ? "warn" : "good");
+        ui.calvingAmplitude.textContent = game.machine.waveBurst ? "SURGE · 1.7×" : "CALM · 1.0×";
+        ui.calvingAmplitude.className = "hud-value " + (game.machine.waveBurst ? "warn" : "good");
+
+        if (!nextUnit) {
+          ui.calvingObjective.textContent = game.machine.gateOpen >= 1 ? "REACH EXIT" : "HOLD PLATE";
+          ui.tutorial.innerHTML = game.machine.gateOpen >= 1
+            ? "<strong>PASSAGE STABLE.</strong> The reinforced gate is open. Stay clear of the bergs and reach the far exit."
+            : "<strong>ALL FIVE NODES STABLE.</strong> Keep the pressure plate engaged while the reinforced gate cycles.";
+        } else if (nextUnit.pressureRequired && !game.machine.pressureActive) {
+          ui.calvingObjective.textContent = "SLIDE BLOCK";
+          ui.tutorial.innerHTML = "<strong>ROOM 1 · ZERO-FRICTION BLOCK.</strong> Switch Room 1 to zero friction and push the block onto its plate. Use <kbd>W</kbd> and the raised walk to pass above it.";
+        } else if (game.roomFriction[nextUnit.room] !== nextUnit.requiredFriction) {
+          ui.calvingObjective.textContent = `SWITCH ROOM ${nextUnit.room + 1}`;
+          ui.tutorial.innerHTML = `<strong>ROOM ${nextUnit.room + 1} FRICTION.</strong> Set it to ${nextUnit.requiredFriction} friction with <kbd>E</kbd> or the nearby switch before tuning Node ${nextUnit.id}.`;
+        } else if (!nextUnit.powered) {
+          ui.calvingObjective.textContent = `POWER NODE ${nextUnit.id}`;
+          ui.tutorial.innerHTML = `<strong>NODE ${nextUnit.id}.</strong> Press <kbd>Space</kbd> beside its rig, then drag splitter ${nextUnit.id} to the cyan mark.`;
+        } else if (nextUnit.obstructed || nextUnit.warning || !nextUnit.windowOpen || game.machine.waveBurst) {
+          ui.calvingObjective.textContent = nextUnit.obstructed ? "WAIT FOR BERG" : "WAIT FOR WINDOW";
+          ui.tutorial.innerHTML = `<strong>NODE ${nextUnit.id} · HOLD PHASE.</strong> ${nextUnit.obstructed ? "The berg is reflecting this path." : "A channel opening is approaching."} Wait for clear water and calm amplitude, then keep the splitter on its mark.`;
+        } else {
+          ui.calvingObjective.textContent = `TUNE NODE ${nextUnit.id}`;
+          ui.tutorial.innerHTML = nextUnit.syncWith
+            ? "<strong>FINAL PHASE SYNC.</strong> Match splitter E to its mark and synchronize it with the stabilized C and D paths."
+            : `<strong>ALIGN NODE ${nextUnit.id}.</strong> Drag its splitter to the cyan mark and hold the channel steady through the opening.`;
+        }
+      }
+
       function canvasPoint(event) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -2313,8 +3023,9 @@
         if (level.paused || level.finished) return;
         const point = canvasPoint(event);
         const nearest = level.machine.splitters.find(s => Math.abs(point.x - s.x) < 28 && Math.abs(point.y - s.y) < 30
-          && ((level.levelId !== 2 && level.levelId !== 3) || level.machine.units[s.unit].powered && !level.machine.units[s.unit].solved));
-        if (nearest && (level.levelId === 2 || level.levelId === 3 || level.machine.powered)) {
+          && ((level.levelId !== 2 && level.levelId !== 3 && level.levelId !== 4)
+            || level.machine.units[s.unit].powered && !level.machine.units[s.unit].solved));
+        if (nearest && (level.levelId === 2 || level.levelId === 3 || level.levelId === 4 || level.machine.powered)) {
           level.draggedSplitter = nearest.id;
           level.dragPointerX = point.x;
           level.dragTime = performance.now() / 1000;
@@ -2336,8 +3047,8 @@
         const elapsed = Math.max(.001, now - level.dragTime);
         const delta = point.x - level.dragPointerX;
         splitter.x = Math.max(splitter.min, Math.min(splitter.max, point.x));
-        const splitterFriction = level.levelId === 3 ? level.roomFriction[splitter.room] : level.friction;
-        if ((level.levelId === 2 || level.levelId === 3) && splitterFriction === "zero") {
+        const splitterFriction = level.levelId === 3 || level.levelId === 4 ? level.roomFriction[splitter.room] : level.friction;
+        if ((level.levelId === 2 || level.levelId === 3 || level.levelId === 4) && splitterFriction === "zero") {
           splitter.vx = Math.max(-35, Math.min(35, delta / elapsed * .04));
         } else {
           splitter.vx = 0;
@@ -2361,9 +3072,9 @@
         }
         if (level.finished || level.paused || event.repeat) return;
         if (key === "KeyE") {
-          const currentFriction = level.levelId === 3 ? level.roomFriction[level.currentRoom] : level.friction;
+          const currentFriction = level.levelId === 3 || level.levelId === 4 ? level.roomFriction[level.currentRoom] : level.friction;
           setFriction(currentFriction === "high" ? "zero" : "high");
-          if (level.levelId === 3) {
+          if (level.levelId === 3 || level.levelId === 4) {
             level.showToast(`Room ${level.currentRoom + 1} set to ${level.friction} friction. Other rooms keep their own state.`);
           } else if (level.friction === "zero" && !level.zeroFrictionShown) {
             level.zeroFrictionShown = true;
@@ -2382,7 +3093,7 @@
       window.addEventListener("blur", () => { level.keys = {}; });
       document.getElementById("resume-button").addEventListener("click", () => { level.paused = false; });
       document.getElementById("restart-button").addEventListener("click", restart);
-      document.getElementById("level-link").addEventListener("click", () => startLevel(level.levelId === 3 ? 1 : level.levelId + 1));
+      document.getElementById("level-link").addEventListener("click", () => startLevel(level.levelId === 4 ? 1 : level.levelId + 1));
       document.getElementById("next-level-button").addEventListener("click", () => startLevel(2));
 
       function interact() {
@@ -2392,6 +3103,10 @@
         }
         if (level.levelId === 3) {
           interactLevelThree();
+          return;
+        }
+        if (level.levelId === 4) {
+          interactLevelFour();
           return;
         }
         if (level.machine.powered) {
@@ -2460,8 +3175,41 @@
         level.showToast("Move beside this room's switch or interferometer and press Space.");
       }
 
+      function interactLevelFour() {
+        const playerCenter = level.player.x + level.player.w / 2;
+        const nearbySwitch = level.roomSwitches.find(item => Math.abs(playerCenter - item.x) < 44);
+        if (nearbySwitch) {
+          const current = level.roomFriction[nearbySwitch.room];
+          setFriction(current === "high" ? "zero" : "high", nearbySwitch.room);
+          level.showToast(`Room ${nearbySwitch.room + 1} switched to ${level.roomFriction[nearbySwitch.room]} friction.`);
+          updateHUDNow();
+          return;
+        }
+
+        const nextUnit = level.machine.units.find(unit => !unit.solved);
+        if (nextUnit && Math.abs(playerCenter - nextUnit.x) < 94) {
+          if (nextUnit.index > 0 && !level.machine.units[nextUnit.index - 1].solved) {
+            level.showToast(`Wave lock engaged. Stabilize Node ${level.machine.units[nextUnit.index - 1].id} first.`);
+            return;
+          }
+          if (nextUnit.pressureRequired && !level.machine.pressureActive) {
+            level.showToast("Node B is pressure-locked. Set Room 1 to zero friction and slide the block onto its plate.");
+            return;
+          }
+          if (nextUnit.powered) {
+            level.showToast(`Node ${nextUnit.id} is energized. Drag splitter ${nextUnit.id} to its cyan mark.`);
+            return;
+          }
+          nextUnit.powered = true;
+          level.showToast(`Interferometer Node ${nextUnit.id} energized. Required friction: ${nextUnit.requiredFriction}.`);
+          updateHUDNow();
+          return;
+        }
+        level.showToast("Move beside the next unlocked rig or a room friction switch and press Space.");
+      }
+
       function setFriction(state, roomIndex) {
-        if (level.levelId === 3) {
+        if (level.levelId === 3 || level.levelId === 4) {
           const room = roomIndex === undefined ? level.currentRoom : roomIndex;
           level.roomFriction[room] = state;
           if (room === level.currentRoom) level.friction = state;
