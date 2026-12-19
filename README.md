@@ -90,3 +90,13 @@ The project is structured to keep game development organised and maintainable.
 - JavaScript handles game logic and interactions.
 - Game components are organised for easier updates.
 - The project is designed to run in a web browser.
+
+Development Workflow
+
+The development process follows an organised workflow:
+
+- Plan new features before implementation.
+- Develop and update game components.
+- Test changes after each update.
+- Fix issues to maintain smooth gameplay.
+- Track project progress through GitHub commits.
