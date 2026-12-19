@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071827">
+  <title>FJORD INTERFEROMETER — The Silent Fjord</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: #071827;
+      color: #e8f7ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 25%, #163d56 0, #0b2437 48%, #06131f 100%);
+    }
+
+    .game-shell {
+      position: relative;
+      width: min(100vw, 160vh);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid rgba(152, 224, 255, .2);
+      border-radius: 12px;
+      box-shadow: 0 24px 90px #020a10bb, 0 0 55px #4ccaff12;
+      background: #102b40;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .topline {
+      position: absolute;
+      inset: 14px 18px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .brand, .hud {
+      border: 1px solid #a7e7ff2b;
+      background: linear-gradient(135deg, #071b2be8, #0b293bd9);
+      box-shadow: 0 8px 26px #03101a55;
+      backdrop-filter: blur(7px);
+    }
+
+    .brand {
+      padding: 10px 14px;
+      border-radius: 8px;
+      min-width: 240px;
+    }
+
+    .eyebrow {
+      color: #7fdcff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .22em;
+    }
+
+    .brand h1 {
+      margin: 3px 0 0;
+      font-size: 15px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .hud {
+      min-width: 254px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 3px 0;
+    }
+
+    .hud-label { color: #8caebe; }
+    .hud-value { color: #e7f8ff; font-weight: 700; }
+    .hud-value.good { color: #70ffd5; }
+    .hud-value.warn { color: #ffd27b; }
+
+    .meter {
+      height: 5px;
+      margin: 6px 0 7px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: #294354;
+    }
+
+    .meter > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3baddd, #80ffe0);
+      box-shadow: 0 0 10px #62ffdd99;
+      transition: width .18s ease;
+    }
+
+    .bottomline {
+      position: absolute;
+      inset: auto 18px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .tutorial, .controls {
+      border: 1px solid #a7e7ff29;
+      border-radius: 8px;
+      background: #071b2be8;
+      box-shadow: 0 8px 26px #03101a55;
+      backdrop-filter: blur(7px);
+    }
+
+    .tutorial {
+      max-width: 480px;
+      padding: 9px 12px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .tutorial strong { color: #8be5ff; }
+    .controls {
+      padding: 8px 10px;
+      color: #a4bdc9;
+      font-size: 9px;
+      line-height: 1.7;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    kbd {
+      padding: 1px 4px;
+      border: 1px solid #537386;
+      border-radius: 3px;
+      color: #e5f8ff;
+      font: inherit;
+      background: #163247;
+    }
+
+    .toast {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      max-width: calc(100% - 32px);
+      padding: 8px 14px;
+      transform: translateX(-50%);
+      border: 1px solid #85e5ff55;
+      border-radius: 999px;
+      color: #dff9ff;
+      background: #082438e8;
+      font-size: 11px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity .25s ease;
+      pointer-events: none;
+    }
+
+    .toast.visible { opacity: 1; }
+
+    .pause-screen, .end-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #04111dcc;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .pause-screen.visible, .end-screen.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: min(420px, 100%);
+      padding: 25px;
+      border: 1px solid #8ce2ff55;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #0c2b40, #071a2a);
+      text-align: center;
+      box-shadow: 0 16px 70px #0009;
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      color: #a9edff;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .modal p { color: #b6d1de; font-size: 13px; line-height: 1.6; }
+
+    .modal button {
+      margin-top: 8px;
+      padding: 9px 16px;
+      border: 1px solid #6ce2ff80;
+      border-radius: 7px;
+      color: #eaffff;
+      background: #12607a;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 700px) {
+      .game-shell { width: 100vw; border: 0; border-radius: 0; }
+      .topline { inset: 7px 7px auto; }
+      .brand { min-width: 0; padding: 7px 8px; }
+      .brand h1 { font-size: 10px; }
+      .eyebrow { font-size: 7px; }
+      .hud { min-width: 0; width: 46%; padding: 7px 8px; font-size: 8px; }
+      .bottomline { inset: auto 7px 7px; }
+      .tutorial { max-width: 63%; padding: 7px; font-size: 8px; }
+      .controls { padding: 5px; font-size: 7px; }
+      .toast { top: 66px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell" aria-label="Fjord Interferometer game">
+    <canvas id="game" aria-label="Playable fjord puzzle game"></canvas>
+    <div class="topline">
+      <header class="brand">
+        <div class="eyebrow">FIELD NOTE 01 · NORWEGIAN COAST</div>
+        <h1>Level 1: The Silent Fjord</h1>
+      </header>
+      <section class="hud" aria-live="polite">
+        <div class="hud-row"><span class="hud-label">Wave alignment</span><span id="alignment" class="hud-value">UNPOWERED</span></div>
+        <div class="meter"><span id="meter-fill"></span></div>
+        <div class="hud-row"><span class="hud-label">Cancellation</span><span id="cancellation" class="hud-value">0%</span></div>
+        <div class="hud-row"><span class="hud-label">Channel instability</span><span id="instability" class="hud-value">14%</span></div>
+        <div class="hud-row"><span class="hud-label">Room friction</span><span id="friction" class="hud-value">HIGH</span></div>
+        <div class="hud-row"><span class="hud-label">Splitter positions</span><span id="positions" class="hud-value">A 28% · B 72%</span></div>
+        <div class="hud-row"><span class="hud-label">Exit gate</span><span id="gate-status" class="hud-value">LOCKED</span></div>
+      </section>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+    <div class="bottomline">
+      <div id="tutorial" class="tutorial"><strong>FIRST: POWER THE RIG.</strong> Walk to the interferometer and press <kbd>Space</kbd>. Then drag each splitter onto its glowing cyan mark.</div>
+      <div class="controls"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd><kbd>S</kbd> vertical<br><kbd>Space</kbd> interact · drag splitters · <kbd>E</kbd> friction<br><kbd>R</kbd> restart · <kbd>Esc</kbd> pause</div>
+    </div>
+    <div id="pause-screen" class="pause-screen">
+      <div class="modal">
+        <h2>Expedition paused</h2>
+        <p>The fjord is holding its breath. Press <kbd>Esc</kbd> to resume.</p>
+        <button id="resume-button" type="button">Resume expedition</button>
+      </div>
+    </div>
+    <div id="end-screen" class="end-screen">
+      <div class="modal">
+        <h2 id="end-title">Channel stabilized</h2>
+        <p id="end-copy"></p>
+        <button id="restart-button" type="button">Restart level</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1280;
+      const H = 720;
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const ui = {
+        alignment: document.getElementById("alignment"),
+        cancellation: document.getElementById("cancellation"),
+        instability: document.getElementById("instability"),
+        friction: document.getElementById("friction"),
+        positions: document.getElementById("positions"),
+        gate: document.getElementById("gate-status"),
+        meter: document.getElementById("meter-fill"),
+        tutorial: document.getElementById("tutorial"),
+        toast: document.getElementById("toast"),
+        pause: document.getElementById("pause-screen"),
+        end: document.getElementById("end-screen"),
+        endTitle: document.getElementById("end-title"),
+        endCopy: document.getElementById("end-copy")
+      };
+
+      const LEVELS = {
+        1: {
+          title: "The Silent Fjord",
+          machine: { x: 640, y: 334 },
+          channel: { x: 520, y: 494, w: 240, h: 92 },
+          exit: { x: 1172, y: 554 },
+          splitters: [
+            { id: "A", x: 465, y: 295, min: 390, max: 560, target: 0.68, color: "#51cfff", phase: 0 },
+            { id: "B", x: 815, y: 295, min: 720, max: 890, target: 0.32, color: "#69f4df", phase: Math.PI }
+          ],
+          playerStart: { x: 370, y: 570 },
+          platforms: [
+            { x: 0, y: 590, w: 1280, h: 130 },
+            { x: 282, y: 450, w: 168, h: 22 },
+            { x: 830, y: 448, w: 146, h: 22 }
+          ],
+          targetCancellation: 92,
+          instabilityLimit: 100
+        }
+      };
+
+      class Player {
+        constructor(start) {
+          this.x = start.x;
+          this.y = start.y;
+          this.vx = 0;
+          this.vy = 0;
+          this.w = 24;
+          this.h = 39;
+          this.grounded = true;
+          this.facing = 1;
+        }
+
+        update(dt, input, friction, platforms, gateOpen, exit) {
+          const acceleration = 1100;
+          const damping = friction === "high" ? 0.78 : 0.992;
+          const maxSpeed = friction === "high" ? 250 : 320;
+          let ax = 0;
+          let ay = 0;
+          if (input.left) ax -= acceleration;
+          if (input.right) ax += acceleration;
+          if (input.up) ay -= acceleration * 0.82;
+          if (input.down) ay += acceleration * 0.82;
+
+          this.vx += ax * dt;
+          this.vy += ay * dt;
+          if (!input.left && !input.right) this.vx *= Math.pow(damping, dt * 60);
+          if (!input.up && !input.down) this.vy *= Math.pow(damping, dt * 60);
+          this.vx = Math.max(-maxSpeed, Math.min(maxSpeed, this.vx));
+          this.vy = Math.max(-190, Math.min(190, this.vy));
+          if (Math.abs(this.vx) < 2) this.vx = 0;
+          if (Math.abs(this.vy) < 2) this.vy = 0;
+          if (this.vx) this.facing = Math.sign(this.vx);
+
+          const previousX = this.x;
+          const previousY = this.y;
+          this.x += this.vx * dt;
+          this.y += this.vy * dt;
+
+          platforms.forEach(platform => {
+            const overlapsX = this.x + this.w > platform.x && this.x < platform.x + platform.w;
+            const previousBottom = previousY + this.h;
+            const nextBottom = this.y + this.h;
+            if (overlapsX && this.vy >= 0 && previousBottom <= platform.y && nextBottom >= platform.y) {
+              this.y = platform.y - this.h;
+              this.vy = 0;
+              this.grounded = true;
+            } else if (overlapsX && this.vy < 0 && previousY >= platform.y + platform.h && this.y <= platform.y + platform.h) {
+              this.y = platform.y + platform.h;
+              this.vy = 0;
+            }
+          });
+
+          const groundY = 590 - this.h;
+          if (this.y >= groundY) {
+            this.y = groundY;
+            this.vy = 0;
+            this.grounded = true;
+          } else {
+            this.grounded = false;
+          }
+          this.x = Math.max(22, Math.min(W - 30, this.x));
+          this.y = Math.max(360, Math.min(groundY, this.y));
+
+          if (gateOpen < 0.9) {
+            const gateWall = exit.x - 34;
+            if (this.x + this.w > gateWall && previousX + this.w <= gateWall) {
+              this.x = gateWall - this.w;
+              this.vx = 0;
+            } else if (this.x < gateWall && this.x + this.w > gateWall) {
+              this.x = gateWall - this.w;
+              this.vx = 0;
+            }
+          }
+        }
+      }
+
+      class Interferometer {
+        constructor(level) {
+          this.splitters = level.splitters.map(item => ({ ...item }));
+          this.targetCancellation = level.targetCancellation;
+          this.powered = false;
+          this.cancellation = 0;
+          this.phaseError = Math.PI;
+          this.stableTime = 0;
+          this.gateOpen = 0;
+        }
+
+        update(dt) {
+          if (!this.powered) {
+            this.cancellation = 0;
+            return;
+          }
+          const offsets = this.splitters.map(s => {
+            const fraction = (s.x - s.min) / (s.max - s.min);
+            return (fraction - s.target) * Math.PI * 2;
+          });
+          this.phaseError = offsets[0] - offsets[1];
+          const phaseBalance = Math.cos(this.phaseError / 2);
+          const positioning = Math.exp(-(Math.abs(offsets[0]) + Math.abs(offsets[1])) * 0.53);
+          this.cancellation = Math.max(0, Math.min(100, 100 * Math.max(0, phaseBalance) * positioning));
+          this.stableTime = this.cancellation >= this.targetCancellation ? this.stableTime + dt : 0;
+          if (this.stableTime >= 2.2) this.gateOpen = Math.min(1, this.gateOpen + dt * 0.65);
+          if (this.gateOpen >= 1) this.gateOpen = 1;
+        }
+
+        getAligned() {
+          return this.splitters.every(s => Math.abs((s.x - s.min) / (s.max - s.min) - s.target) < 0.045);
+        }
+      }
+
+      class FjordLevel {
+        constructor(definition) {
+          this.definition = definition;
+          this.player = new Player(definition.playerStart);
+          this.machine = new Interferometer(definition);
+          this.friction = "high";
+          this.instability = 14;
+          this.draggedSplitter = null;
+          this.paused = false;
+          this.finished = false;
+          this.won = false;
+          this.time = 0;
+          this.toastTimer = 0;
+          this.zeroFrictionShown = false;
+          this.snow = Array.from({ length: 92 }, (_, i) => ({
+            x: (i * 197 + 31) % W,
+            y: (i * 83 + 17) % H,
+            size: 1 + (i % 3) * 0.55,
+            speed: 15 + (i % 7) * 5,
+            drift: Math.sin(i * 4.1) * 8
+          }));
+          this.keys = {};
+        }
+
+        update(dt) {
+          if (this.paused || this.finished) return;
+          this.time += dt;
+          const input = {
+            left: this.keys.ArrowLeft || this.keys.KeyA,
+            right: this.keys.ArrowRight || this.keys.KeyD,
+            up: this.keys.ArrowUp || this.keys.KeyW,
+            down: this.keys.ArrowDown || this.keys.KeyS
+          };
+          this.player.update(dt, input, this.friction, this.definition.platforms.slice(1), this.machine.gateOpen, this.definition.exit);
+          this.machine.update(dt);
+          if (this.machine.powered && this.machine.cancellation < 92) {
+            this.instability = Math.min(100, this.instability + dt * (0.9 + (92 - this.machine.cancellation) * 0.018));
+          } else {
+            this.instability = Math.max(0, this.instability - dt * 2.6);
+          }
+          if (this.instability >= this.definition.instabilityLimit) {
+            this.finish(false);
+          }
+          if (this.machine.gateOpen >= 1 && this.player.x > this.definition.exit.x - 55) {
+            this.finish(true);
+          }
+          if (this.toastTimer > 0) this.toastTimer -= dt;
+          this.snow.forEach(p => {
+            p.y += p.speed * dt;
+            p.x += p.drift * dt;
+            if (p.y > H) { p.y = -4; p.x = Math.random() * W; }
+            if (p.x < 0) p.x = W;
+            if (p.x > W) p.x = 0;
+          });
+        }
+
+        finish(won) {
+          this.finished = true;
+          this.won = won;
+          ui.endTitle.textContent = won ? "The fjord is silent" : "Signal lost";
+          ui.endCopy.textContent = won
+            ? "Both wave paths are in phase opposition. The channel is calm, the gate is open, and your first interferometer is tuned."
+            : "The ripples overwhelmed the channel. Restart and align both splitters with their cyan calibration marks.";
+          ui.end.classList.add("visible");
+        }
+
+        showToast(text) {
+          ui.toast.textContent = text;
+          ui.toast.classList.add("visible");
+          this.toastTimer = 2.4;
+        }
+
+        render() {
+          ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+          drawBackground(this);
+          drawPlatforms(this);
+          drawChannel(this);
+          drawRig(this);
+          drawGate(this);
+          drawPlayer(this);
+          drawSnow(this);
+          drawHUD(this);
+          if (this.toastTimer <= 0) ui.toast.classList.remove("visible");
+          ui.pause.classList.toggle("visible", this.paused);
+          ui.end.classList.toggle("visible", this.finished);
+        }
+      }
+
+      let level = new FjordLevel(LEVELS[1]);
+      let previousTime = 0;
+      let lastHudUpdate = 0;
+
+      function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.round(rect.width * ratio);
+        canvas.height = Math.round(rect.height * ratio);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function roundRect(x, y, w, h, r, fill, stroke) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+      }
+
+      function drawBackground(game) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#102e43");
+        sky.addColorStop(.58, "#88b8c5");
+        sky.addColorStop(1, "#b9dbe0");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        const glow = ctx.createRadialGradient(960, 125, 10, 960, 125, 370);
+        glow.addColorStop(0, "#e5f9f699");
+        glow.addColorStop(1, "#e5f9f600");
+        ctx.fillStyle = glow;
+        ctx.fillRect(550, 0, 700, 390);
+
+        drawMountain(0, 328, 250, "#537d90", "#d9eff0", .14);
+        drawMountain(165, 350, 370, "#426c82", "#e7f4f2", .21);
+        drawMountain(480, 345, 330, "#557f91", "#dff2f0", .17);
+        drawMountain(730, 343, 380, "#3b647a", "#e8f5f2", .23);
+        drawMountain(1000, 360, 340, "#4e798c", "#e4f2f1", .18);
+
+        ctx.fillStyle = "#b9d9dd";
+        ctx.beginPath();
+        ctx.moveTo(0, 384);
+        ctx.bezierCurveTo(270, 355, 390, 402, 650, 380);
+        ctx.bezierCurveTo(900, 359, 1030, 410, 1280, 374);
+        ctx.lineTo(1280, 560);
+        ctx.lineTo(0, 560);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#c8e3e3";
+        ctx.beginPath();
+        ctx.moveTo(0, 418);
+        ctx.bezierCurveTo(230, 393, 380, 440, 640, 413);
+        ctx.bezierCurveTo(920, 388, 1080, 446, 1280, 410);
+        ctx.lineTo(1280, 574);
+        ctx.lineTo(0, 574);
+        ctx.closePath();
+        ctx.fill();
+
+        drawIceberg(102, 475, .72);
+        drawIceberg(1050, 473, .9);
+        drawIceberg(1115, 490, .45);
+
+        ctx.fillStyle = "#e9f4ed";
+        ctx.fillRect(0, 554, W, 44);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 550, W, 9);
+        ctx.fillStyle = "#d9e9e9";
+        for (let i = 0; i < 24; i++) {
+          const x = (i * 71 + 23) % W;
+          ctx.beginPath();
+          ctx.ellipse(x, 563 + (i % 3) * 7, 18 + (i % 4) * 5, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#1c586a";
+        ctx.fillRect(0, 496, W, 57);
+        ctx.fillStyle = "#2d8193";
+        for (let x = 20; x < W; x += 67) {
+          const wave = Math.sin(game.time * 2 + x * .027) * 3;
+          ctx.fillRect(x, 509 + wave, 29, 2);
+          ctx.fillStyle = "#b4eaf0";
+          ctx.fillRect(x + 9, 520 + wave, 17, 1);
+          ctx.fillStyle = "#2d8193";
+        }
+      }
+
+      function drawMountain(x, base, width, color, snow, variation) {
+        const peaks = [
+          [0, 0.42], [.17, .08], [.29, .38], [.48, 0], [.65, .34], [.81, .10], [1, .4]
+        ];
+        ctx.beginPath();
+        ctx.moveTo(x, base);
+        peaks.forEach(([px, py], i) => {
+          const xx = x + px * width;
+          const yy = base - py * width * (.72 + variation);
+          if (i === 0) ctx.lineTo(xx, yy);
+          else ctx.lineTo(xx, yy);
+        });
+        ctx.lineTo(x + width, base);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.beginPath();
+        peaks.forEach(([px, py], i) => {
+          if (i === 0) return;
+          const xx = x + px * width;
+          const yy = base - py * width * (.72 + variation);
+          if (py < .18) {
+            const prev = peaks[i - 1];
+            const prevX = x + prev[0] * width;
+            const prevY = base - prev[1] * width * (.72 + variation);
+            ctx.moveTo(prevX + (xx - prevX) * .46, prevY + (yy - prevY) * .46);
+            ctx.lineTo(xx, yy);
+            const next = peaks[Math.min(i + 1, peaks.length - 1)];
+            ctx.lineTo(x + (xx - x) * .85, yy + (base - yy) * .26);
+          }
+        });
+        ctx.strokeStyle = snow;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+
+      function drawIceberg(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#c7e4e6";
+        ctx.beginPath();
+        ctx.moveTo(-44, 12); ctx.lineTo(-32, -5); ctx.lineTo(-17, 1);
+        ctx.lineTo(-6, -28); ctx.lineTo(12, -3); ctx.lineTo(29, -11);
+        ctx.lineTo(44, 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#eff9f7";
+        ctx.beginPath();
+        ctx.moveTo(-32, -5); ctx.lineTo(-17, 1); ctx.lineTo(-6, -28);
+        ctx.lineTo(3, -3); ctx.lineTo(-11, -10); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#4d8995";
+        ctx.fillRect(-42, 12, 84, 5);
+        ctx.restore();
+      }
+
+      function drawPlatforms(game) {
+        game.definition.platforms.forEach((platform, i) => {
+          if (i === 0) return;
+          roundRect(platform.x, platform.y, platform.w, platform.h, 8, "#557c88", "#b8e4e6");
+          ctx.fillStyle = "#f4fbf7";
+          ctx.beginPath();
+          ctx.moveTo(platform.x - 4, platform.y + 3);
+          ctx.lineTo(platform.x + 8, platform.y - 7);
+          ctx.lineTo(platform.x + platform.w - 8, platform.y - 7);
+          ctx.lineTo(platform.x + platform.w + 4, platform.y + 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#87aeb2";
+          for (let x = platform.x + 14; x < platform.x + platform.w - 10; x += 31) {
+            ctx.fillRect(x, platform.y + 12, 12, 2);
+          }
+        });
+
+        ctx.fillStyle = "#edf8f3";
+        ctx.fillRect(0, 586, W, 11);
+        ctx.fillStyle = "#a9c5c6";
+        ctx.fillRect(0, 596, W, 4);
+        for (let x = 0; x < W; x += 94) {
+          ctx.fillStyle = "#d0e4e2";
+          ctx.beginPath();
+          ctx.moveTo(x, 590); ctx.lineTo(x + 18, 580 + (x % 3) * 3); ctx.lineTo(x + 38, 590);
+          ctx.closePath(); ctx.fill();
+        }
+
+        ctx.fillStyle = "#5c8590";
+        ctx.fillRect(35, 502, 8, 52);
+        ctx.fillRect(27, 509, 24, 5);
+        ctx.fillStyle = "#9ce5eb";
+        ctx.beginPath(); ctx.arc(39, 501, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#365a65";
+        ctx.fillRect(76, 528, 13, 26);
+        ctx.fillRect(71, 522, 23, 8);
+        ctx.fillStyle = "#f4fbf7";
+        ctx.beginPath(); ctx.arc(82, 522, 12, Math.PI, 0); ctx.fill();
+
+        ctx.fillStyle = "#385e68";
+        for (let i = 0; i < 4; i++) {
+          const bx = 212 + i * 19;
+          ctx.beginPath(); ctx.moveTo(bx, 452); ctx.lineTo(bx + 8, 429 - (i % 2) * 10); ctx.lineTo(bx + 16, 452); ctx.fill();
+          ctx.fillStyle = "#eff9f5";
+          ctx.beginPath(); ctx.moveTo(bx + 5, 438 - (i % 2) * 10); ctx.lineTo(bx + 8, 429 - (i % 2) * 10); ctx.lineTo(bx + 11, 438 - (i % 2) * 10); ctx.fill();
+          ctx.fillStyle = "#385e68";
+        }
+      }
+
+      function drawChannel(game) {
+        const ch = game.definition.channel;
+        roundRect(ch.x, ch.y, ch.w, ch.h, 18, "#0b3145", "#83ddec");
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(ch.x + 3, ch.y + 3, ch.w - 6, ch.h - 6, 15);
+        ctx.clip();
+        const cancellation = game.machine.powered ? game.machine.cancellation / 100 : 0;
+        const amp = 12 * (1 - cancellation * .008);
+        const calmGlow = Math.max(0, (cancellation - 72) / 28);
+        ctx.fillStyle = `rgba(44, 206, 232, ${.06 + calmGlow * .13})`;
+        ctx.fillRect(ch.x, ch.y, ch.w, ch.h);
+
+        for (let row = 0; row < 7; row++) {
+          const baseY = ch.y + 12 + row * 11;
+          ctx.beginPath();
+          for (let x = ch.x - 5; x <= ch.x + ch.w + 5; x += 4) {
+            const phase = x * .046 - game.time * (2.1 + row * .12) + row * .9;
+            const interference = Math.sin(phase + game.machine.phaseError) + Math.sin(phase);
+            const y = baseY + Math.sin(phase) * amp * (1 - cancellation * .008)
+              + interference * 2.2 * (1 - cancellation * .009);
+            if (x === ch.x - 5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = row % 2 ? `rgba(72, 205, 244, ${.4 + (1 - cancellation / 100) * .35})` : `rgba(127, 249, 235, ${.45 + calmGlow * .4})`;
+          ctx.lineWidth = row % 2 ? 1.3 : 1;
+          ctx.shadowColor = "#65edff";
+          ctx.shadowBlur = cancellation > 80 ? 10 : 3;
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+        if (cancellation > 75) {
+          const pulse = .22 + (Math.sin(game.time * 3) + 1) * .08;
+          ctx.fillStyle = `rgba(108,255,225,${pulse})`;
+          ctx.fillRect(ch.x + 15, ch.y + 38, ch.w - 30, 2);
+          ctx.fillStyle = "#a9fff0";
+          ctx.font = "700 9px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText("DESTRUCTIVE INTERFERENCE", ch.x + ch.w / 2, ch.y + ch.h - 9);
+        }
+        ctx.restore();
+        ctx.fillStyle = "#c3f6fb";
+        ctx.font = "700 9px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.fillText("NARROW WATER CHANNEL", ch.x + ch.w / 2, ch.y - 7);
+      }
+
+      function drawRig(game) {
+        const machine = game.definition.machine;
+        const live = game.machine.powered;
+        const pulse = .55 + Math.sin(game.time * 3) * .12;
+        ctx.save();
+
+        ctx.strokeStyle = "#304e5c";
+        ctx.lineWidth = 12;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(423, 304); ctx.lineTo(machine.x - 53, machine.y);
+        ctx.moveTo(857, 304); ctx.lineTo(machine.x + 53, machine.y);
+        ctx.moveTo(machine.x, machine.y + 45); ctx.lineTo(machine.x, 482);
+        ctx.stroke();
+        ctx.strokeStyle = live ? "#71e5ff" : "#6e9aa4";
+        ctx.lineWidth = 3;
+        ctx.shadowColor = "#6ce9ff";
+        ctx.shadowBlur = live ? 14 : 0;
+        ctx.beginPath();
+        ctx.moveTo(423, 304); ctx.lineTo(machine.x - 53, machine.y);
+        ctx.moveTo(857, 304); ctx.lineTo(machine.x + 53, machine.y);
+        ctx.moveTo(machine.x, machine.y + 45); ctx.lineTo(machine.x, 482);
+        ctx.stroke();
+
+        game.machine.splitters.forEach((splitter, index) => {
+          const targetX = splitter.min + splitter.target * (splitter.max - splitter.min);
+          const y = splitter.y;
+          ctx.strokeStyle = "#aac7cd";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(splitter.min, y); ctx.lineTo(splitter.max, y); ctx.stroke();
+          ctx.strokeStyle = "#334f5c";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(splitter.min, y + 7); ctx.lineTo(splitter.max, y + 7); ctx.stroke();
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = "#6dffe1";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(targetX, y - 18); ctx.lineTo(targetX, y + 18); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#b6fff1";
+          ctx.shadowColor = "#72ffe0";
+          ctx.shadowBlur = live ? 14 : 6;
+          ctx.beginPath(); ctx.arc(targetX, y - 24, 3 + pulse, 0, Math.PI * 2); ctx.fill();
+
+          ctx.save();
+          ctx.translate(splitter.x, y);
+          ctx.shadowColor = splitter.color;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "#d7faff";
+          ctx.strokeStyle = splitter.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-14, -17); ctx.lineTo(14, -17); ctx.lineTo(20, 0);
+          ctx.lineTo(14, 17); ctx.lineTo(-14, 17); ctx.lineTo(-20, 0); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#368ba3";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-9, -10); ctx.lineTo(9, 10); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = "#d8eff3";
+          ctx.font = "700 10px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(`SPLITTER ${splitter.id}`, (splitter.min + splitter.max) / 2, y - 38);
+          if (Math.abs(splitter.x - targetX) < 9) {
+            ctx.fillStyle = "#71ffdc";
+            ctx.font = "700 8px Trebuchet MS";
+            ctx.fillText("CALIBRATED", targetX, y + 34);
+          }
+
+          if (live) {
+            const waveOffset = game.time * 48 + index * 36;
+            for (let n = 0; n < 4; n++) {
+              const px = splitter.x + Math.sin(waveOffset * .025 + n) * 24;
+              ctx.beginPath();
+              ctx.arc(px, y, 4 + (n % 2) * 2, 0, Math.PI * 2);
+              ctx.fillStyle = index ? "#6ffff0" : "#5dcaff";
+              ctx.globalAlpha = .26 + .18 * Math.sin(game.time * 4 + n);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
+        });
+
+        const coreGradient = ctx.createRadialGradient(machine.x, machine.y, 3, machine.x, machine.y, 72);
+        coreGradient.addColorStop(0, live ? `rgba(104,255,225,${.35 + pulse * .2})` : "#4889a044");
+        coreGradient.addColorStop(1, "#57dcff00");
+        ctx.fillStyle = coreGradient;
+        ctx.beginPath(); ctx.arc(machine.x, machine.y, 72, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#263f4c";
+        ctx.strokeStyle = live ? "#8affed" : "#93bac4";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(machine.x, machine.y, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = live ? "#70ffe0" : "#86afba";
+        ctx.shadowColor = live ? "#6affda" : "transparent";
+        ctx.shadowBlur = live ? 16 : 0;
+        ctx.beginPath(); ctx.arc(machine.x, machine.y, 13 + (live ? Math.sin(game.time * 3) * 1.5 : 0), 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = "#173746";
+        ctx.fillRect(machine.x - 97, 374, 194, 34);
+        ctx.strokeStyle = "#93c3c9";
+        ctx.strokeRect(machine.x - 97, 374, 194, 34);
+        ctx.fillStyle = "#d4f4f5";
+        ctx.font = "700 10px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.fillText("GLACIER-FLOE INTERFEROMETER", machine.x, 395);
+
+        ctx.fillStyle = live ? "#6dffd1" : "#ffbd7b";
+        ctx.beginPath(); ctx.arc(machine.x + 89, machine.y - 22, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#9fc4cc";
+        ctx.font = "9px Trebuchet MS";
+        ctx.textAlign = "left";
+        ctx.fillText(live ? "POWER: ON" : "POWER: OFF", machine.x + 99, machine.y - 19);
+        ctx.restore();
+      }
+
+      function drawGate(game) {
+        const gate = game.definition.exit;
+        const open = game.machine.gateOpen;
+        ctx.save();
+        ctx.translate(gate.x, gate.y);
+        ctx.fillStyle = "#456c79";
+        ctx.fillRect(-39, -57, 78, 64);
+        ctx.fillStyle = "#f5fbf4";
+        ctx.beginPath(); ctx.moveTo(-46, -56); ctx.lineTo(-33, -69); ctx.lineTo(33, -69); ctx.lineTo(46, -56); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = open ? "#74ffde" : "#acc9cf";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(-34, -53, 68, 52);
+        ctx.fillStyle = "#102a37";
+        ctx.fillRect(-29, -48, 58, 46);
+        const panelY = 0 - open * 42;
+        ctx.fillStyle = open ? "#70dccd" : "#5c8190";
+        ctx.fillRect(-28, -48 + panelY, 56, 44);
+        ctx.strokeStyle = open ? "#aaffec" : "#a8ced4";
+        ctx.lineWidth = 2;
+        for (let x = -21; x <= 21; x += 14) {
+          ctx.beginPath(); ctx.moveTo(x, -46 + panelY); ctx.lineTo(x, -6 + panelY); ctx.stroke();
+        }
+        ctx.fillStyle = open ? "#8affdb" : "#ffd584";
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 11;
+        ctx.beginPath(); ctx.arc(0, -76, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#173847";
+        ctx.font = "700 9px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.fillText(open >= 1 ? "EXIT OPEN" : "EXIT LOCKED", 0, 19);
+        ctx.restore();
+      }
+
+      function drawPlayer(game) {
+        const p = game.player;
+        ctx.save();
+        ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+        ctx.scale(p.facing, 1);
+        ctx.fillStyle = "#173644";
+        ctx.beginPath(); ctx.ellipse(0, 18, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#d97843";
+        roundRect(-8, -8, 16, 23, 5, "#d97843");
+        ctx.fillStyle = "#f1bc8a";
+        ctx.beginPath(); ctx.arc(0, -15, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#5a3940";
+        ctx.fillRect(-8, -22, 17, 5);
+        ctx.fillStyle = "#324c56";
+        ctx.fillRect(-5, 8, 5, 9);
+        ctx.fillRect(2, 8, 5, 9);
+        ctx.fillStyle = "#1b3946";
+        ctx.fillRect(-7, 16, 8, 3);
+        ctx.fillRect(1, 16, 8, 3);
+        ctx.fillStyle = "#172f3a";
+        ctx.fillRect(3, -17, 2, 2);
+        ctx.restore();
+      }
+
+      function drawSnow(game) {
+        ctx.save();
+        ctx.fillStyle = "#f4ffff";
+        game.snow.forEach(p => {
+          ctx.globalAlpha = .28 + (p.size / 4);
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      function drawHUD(game) {
+        if (game.time - lastHudUpdate < .12) return;
+        lastHudUpdate = game.time;
+        const cancellation = Math.round(game.machine.cancellation);
+        ui.alignment.textContent = !game.machine.powered ? "UNPOWERED" : game.machine.getAligned() ? "ALIGNED" : "MISALIGNED";
+        ui.alignment.className = "hud-value " + (game.machine.getAligned() && game.machine.powered ? "good" : game.machine.powered ? "warn" : "");
+        ui.cancellation.textContent = `${cancellation}%`;
+        ui.instability.textContent = `${Math.round(game.instability)}%`;
+        ui.instability.className = "hud-value " + (game.instability > 70 ? "warn" : "");
+        ui.meter.style.width = `${cancellation}%`;
+        ui.meter.style.background = game.instability > 70 ? "linear-gradient(90deg,#ffb75e,#ff625f)" : "linear-gradient(90deg,#3baddd,#80ffe0)";
+        ui.friction.textContent = game.friction === "high" ? "HIGH · GRIPPY" : "ZERO · SLIDING";
+        ui.friction.className = "hud-value " + (game.friction === "high" ? "" : "warn");
+        const [a, b] = game.machine.splitters;
+        ui.positions.textContent = `A ${Math.round((a.x - a.min) / (a.max - a.min) * 100)}% · B ${Math.round((b.x - b.min) / (b.max - b.min) * 100)}%`;
+        ui.gate.textContent = game.machine.gateOpen >= 1 ? "OPEN — REACH IT" : game.machine.gateOpen > 0 ? "OPENING…" : "LOCKED";
+        ui.gate.className = "hud-value " + (game.machine.gateOpen > 0 ? "good" : "");
+
+        if (!game.machine.powered) {
+          ui.tutorial.innerHTML = "<strong>FIRST: POWER THE RIG.</strong> Walk to the interferometer and press <kbd>Space</kbd>. Then drag each splitter onto its glowing cyan mark.";
+        } else if (game.machine.gateOpen < 1 && game.machine.cancellation < 92) {
+          ui.tutorial.innerHTML = `<strong>TUNE THE TWO PATHS.</strong> Drag splitter A and B to their cyan calibration marks. Watch the ripples shrink; instability is ${Math.round(game.instability)}%.`;
+        } else if (game.machine.gateOpen < 1) {
+          ui.tutorial.innerHTML = "<strong>HOLD THAT ALIGNMENT.</strong> Keep both splitters on their marks while the channel stabilizes and the exit gate opens.";
+        } else if (game.player.x < game.definition.exit.x - 55) {
+          ui.tutorial.innerHTML = "<strong>CHANNEL STABLE.</strong> The exit is open. Walk right to the gate to finish the level.";
+        }
+      }
+
+      function canvasPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left) / rect.width * W,
+          y: (event.clientY - rect.top) / rect.height * H
+        };
+      }
+
+      canvas.addEventListener("pointerdown", event => {
+        if (level.paused || level.finished) return;
+        const point = canvasPoint(event);
+        const nearest = level.machine.splitters.find(s => Math.abs(point.x - s.x) < 28 && Math.abs(point.y - s.y) < 30);
+        if (nearest && level.machine.powered) {
+          level.draggedSplitter = nearest.id;
+          canvas.setPointerCapture(event.pointerId);
+        } else if (!level.machine.powered) {
+          level.showToast("Power the interferometer with Space before tuning its splitters.");
+        }
+      });
+
+      canvas.addEventListener("pointermove", event => {
+        if (!level.draggedSplitter) return;
+        const point = canvasPoint(event);
+        const splitter = level.machine.splitters.find(s => s.id === level.draggedSplitter);
+        if (!splitter) return;
+        splitter.x = Math.max(splitter.min, Math.min(splitter.max, point.x));
+      });
+      canvas.addEventListener("pointerup", () => { level.draggedSplitter = null; });
+      canvas.addEventListener("pointercancel", () => { level.draggedSplitter = null; });
+
+      window.addEventListener("keydown", event => {
+        const key = event.code;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(key)) event.preventDefault();
+        if (key === "KeyR") {
+          restart();
+          return;
+        }
+        if (key === "Escape") {
+          if (!level.finished) level.paused = !level.paused;
+          return;
+        }
+        if (level.finished || level.paused || event.repeat) return;
+        if (key === "KeyE") {
+          level.friction = level.friction === "high" ? "zero" : "high";
+          if (level.friction === "zero" && !level.zeroFrictionShown) {
+            level.zeroFrictionShown = true;
+            level.showToast("Zero friction: let go of the keys and feel your momentum carry you. Press E to brake with high friction.");
+          } else {
+            level.showToast(level.friction === "high" ? "High friction: movement stops quickly." : "Zero friction: you will keep sliding after releasing the keys.");
+          }
+          updateHUDNow();
+          return;
+        }
+        if (key === "Space") interact();
+        level.keys[key] = true;
+      });
+
+      window.addEventListener("keyup", event => { level.keys[event.code] = false; });
+      window.addEventListener("blur", () => { level.keys = {}; });
+      document.getElementById("resume-button").addEventListener("click", () => { level.paused = false; });
+      document.getElementById("restart-button").addEventListener("click", restart);
+
+      function interact() {
+        if (level.machine.powered) {
+          level.showToast("Interferometer online. Drag the glowing wave-splitters to calibrate the paths.");
+          return;
+        }
+        if (Math.abs(level.player.x - level.definition.machine.x) > 250) {
+          level.showToast("Move closer to the interferometer before interacting.");
+          return;
+        }
+        level.machine.powered = true;
+        level.showToast("Interferometer powered. Match both splitters to the cyan calibration marks.");
+        updateHUDNow();
+      }
+
+      function restart() {
+        level = new FjordLevel(LEVELS[1]);
+        ui.end.classList.remove("visible");
+        ui.pause.classList.remove("visible");
+        lastHudUpdate = 0;
+        updateHUDNow();
+      }
+
+      function updateHUDNow() {
+        const oldTime = level.time;
+        level.time = Math.max(level.time, lastHudUpdate + .13);
+        drawHUD(level);
+        level.time = oldTime;
+      }
+
+      function frame(timestamp) {
+        if (!previousTime) previousTime = timestamp;
+        const dt = Math.min(.035, (timestamp - previousTime) / 1000);
+        previousTime = timestamp;
+        level.update(dt);
+        level.render();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
