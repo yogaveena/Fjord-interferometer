@@ -110,3 +110,13 @@ Fjord Interferometer is designed as a browser-based gaming project.
 - Provides a consistent gameplay layout.
 - Keeps interactions simple and accessible.
 - Focuses on smooth browser-based performance.
+- 
+Performance Optimisation
+
+Performance is an important consideration in the development of Fjord Interferometer.
+
+- Keep game code organised and efficient.
+- Avoid unnecessary processing.
+- Optimise visual elements where possible.
+- Maintain smooth player interactions.
+- Test performance after major updates.
