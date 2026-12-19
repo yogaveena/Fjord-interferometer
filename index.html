@@ -162,6 +162,44 @@
       font-size: 8px;
     }
 
+    .hud.level-five-mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 12px;
+      width: 540px;
+      min-width: 540px;
+      padding: 8px 10px;
+      font-size: 8px;
+    }
+
+    .hud.level-five-mode > .meter,
+    .hud.level-five-mode > #level-five-hud { grid-column: 1 / -1; }
+    .hud.level-five-mode .hud-row { margin: 0; }
+    .hud.level-five-mode #level-five-hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 12px;
+      align-items: center;
+    }
+    .hud.level-five-mode #level-five-hud > .hud-label,
+    .hud.level-five-mode .final-channel-grid { grid-column: 1 / -1; }
+    .final-channel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 1px 8px;
+    }
+    .hud.level-five-mode .channel-hud-row {
+      grid-template-columns: 26px 1fr 37px;
+      gap: 4px;
+      margin: 0;
+      font-size: 7px;
+    }
+    .final-stability-meter { height: 4px; margin: 1px 0 3px; }
+    .hud.level-five-mode .calving-room-row {
+      grid-template-columns: 38px 1fr 65px;
+      font-size: 7px;
+    }
+
     .hud.level-four-mode > .meter,
     .hud.level-four-mode > #level-four-hud { grid-column: 1 / -1; }
     .hud.level-four-mode .hud-row { margin: 0; }
@@ -363,6 +401,10 @@
       .hud.level-four-mode { min-width: 0; width: 64%; padding: 6px; gap: 1px 5px; }
       .hud.level-four-mode #level-four-hud,
       .hud.level-four-mode .calving-channel-grid { column-gap: 5px; }
+      .hud.level-five-mode { min-width: 0; width: 68%; padding: 6px; gap: 1px 5px; }
+      .hud.level-five-mode #level-five-hud,
+      .hud.level-five-mode .final-channel-grid { column-gap: 4px; }
+      .hud.level-five-mode .channel-hud-row { grid-template-columns: 22px 1fr 32px; }
       .bottomline { inset: auto 7px 7px; }
       .tutorial { max-width: 63%; padding: 7px; font-size: 8px; }
       .controls { padding: 5px; font-size: 7px; }
@@ -422,6 +464,32 @@
           <div class="hud-row"><span class="hud-label">Instability</span><span id="calving-instability" class="hud-value">12%</span></div>
           <div class="hud-row"><span class="hud-label">Puzzle objective</span><span id="calving-objective" class="hud-value">NODE A</span></div>
         </div>
+        <div id="level-five-hud" class="level-two-hud">
+          <div class="hud-label">FJORD STABILITY · <span id="final-phase">PHASE 1</span></div>
+          <div class="hud-row"><span class="hud-label">Overall stability</span><span id="final-stability" class="hud-value">12%</span></div>
+          <div class="meter final-stability-meter"><span id="final-stability-meter"></span></div>
+          <div class="hud-row"><span class="hud-label">Wave amplitude</span><span id="final-amplitude" class="hud-value">CALM</span></div>
+          <div class="hud-label">CHANNEL ALIGNMENT</div>
+          <div class="final-channel-grid">
+            <div id="final-channel-1" class="channel-hud-row"><span>A</span><div class="meter channel-hud-meter"><span></span></div><b>WAIT</b></div>
+            <div id="final-channel-2" class="channel-hud-row"><span>B</span><div class="meter channel-hud-meter"><span></span></div><b>WAIT</b></div>
+            <div id="final-channel-3" class="channel-hud-row"><span>C</span><div class="meter channel-hud-meter"><span></span></div><b>WAIT</b></div>
+            <div id="final-channel-4" class="channel-hud-row"><span>D</span><div class="meter channel-hud-meter"><span></span></div><b>WAIT</b></div>
+            <div id="final-channel-5" class="channel-hud-row"><span>E</span><div class="meter channel-hud-meter"><span></span></div><b>WAIT</b></div>
+            <div id="final-channel-6" class="channel-hud-row"><span>F</span><div class="meter channel-hud-meter"><span></span></div><b>WAIT</b></div>
+            <div id="final-channel-7" class="channel-hud-row"><span>G</span><div class="meter channel-hud-meter"><span></span></div><b>WAIT</b></div>
+            <div id="final-channel-8" class="channel-hud-row"><span>H</span><div class="meter channel-hud-meter"><span></span></div><b>WAIT</b></div>
+          </div>
+          <div class="hud-label">ROOM FRICTION</div>
+          <div class="final-room-row calving-room-row" data-final-room="0"><span>ROOM 1</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="final-room-row calving-room-row" data-final-room="1"><span>ROOM 2</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="final-room-row calving-room-row" data-final-room="2"><span>ROOM 3</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="final-room-row calving-room-row" data-final-room="3"><span>ROOM 4</span><div class="meter channel-hud-meter"><span></span></div><b>HIGH</b></div>
+          <div class="hud-row"><span class="hud-label">Calving alert</span><span id="final-warning" class="hud-value good">CLEAR</span></div>
+          <div class="hud-row"><span class="hud-label">Instability</span><span id="final-instability" class="hud-value">14%</span></div>
+          <div class="hud-row"><span class="hud-label">Objective</span><span id="final-objective" class="hud-value">RESTORE NORTH</span></div>
+          <div class="hud-row"><span class="hud-label">Final gate</span><span id="final-gate" class="hud-value">LOCKED</span></div>
+        </div>
         <div class="hud-row"><span class="hud-label">Exit gate</span><span id="gate-status" class="hud-value">LOCKED</span></div>
       </section>
     </div>
@@ -442,7 +510,16 @@
         <h2 id="end-title">Channel stabilized</h2>
         <p id="end-copy"></p>
         <button id="next-level-button" type="button" hidden>Continue to Level 2</button>
+        <button id="restart-game-button" type="button" hidden>Restart Game</button>
+        <button id="main-menu-button" type="button" hidden>Main Menu</button>
         <button id="restart-button" type="button">Restart level</button>
+      </div>
+    </div>
+    <div id="main-menu-screen" class="end-screen">
+      <div class="modal">
+        <h2>Fjord Interferometer</h2>
+        <p>Five frozen passages. One final signal. Ready to begin again?</p>
+        <button id="start-game-button" type="button">Start Expedition</button>
       </div>
     </div>
   </main>
@@ -474,6 +551,7 @@
         levelTwoHud: document.getElementById("level-two-hud"),
         levelThreeHud: document.getElementById("level-three-hud"),
         levelFourHud: document.getElementById("level-four-hud"),
+        levelFiveHud: document.getElementById("level-five-hud"),
         warning: document.getElementById("iceberg-warning"),
         warningRow: document.querySelector("#level-two-hud .hud-row:last-child"),
         levelTwoInstability: document.getElementById("level-two-instability"),
@@ -485,6 +563,17 @@
         calvingAmplitude: document.getElementById("calving-amplitude"),
         calvingInstability: document.getElementById("calving-instability"),
         calvingObjective: document.getElementById("calving-objective"),
+        finalChannels: [1, 2, 3, 4, 5, 6, 7, 8].map(n => document.getElementById(`final-channel-${n}`)),
+        finalRooms: [...document.querySelectorAll(".final-room-row")],
+        finalPhase: document.getElementById("final-phase"),
+        finalStability: document.getElementById("final-stability"),
+        finalStabilityMeter: document.getElementById("final-stability-meter"),
+        finalAmplitude: document.getElementById("final-amplitude"),
+        finalWarning: document.getElementById("final-warning"),
+        finalInstability: document.getElementById("final-instability"),
+        finalObjective: document.getElementById("final-objective"),
+        finalGate: document.getElementById("final-gate"),
+        mainMenu: document.getElementById("main-menu-screen"),
         pressure: document.getElementById("pressure-status"),
         locks: document.getElementById("lock-status"),
         instabilityRow: document.getElementById("instability-row"),
@@ -669,6 +758,100 @@
           amplitudeBurst: { period: 17, duration: 3, offset: 8 },
           instabilityLimit: 100,
           gateHoldTime: 1.8
+        },
+        5: {
+          id: 5,
+          title: "The Great Interference",
+          exit: { x: 1235, y: 548 },
+          playerStart: { x: 42, y: 551 },
+          platforms: [
+            { x: 0, y: 590, w: 1280, h: 130 },
+            { x: 16, y: 446, w: 364, h: 18 },
+            { x: 438, y: 446, w: 222, h: 18 },
+            { x: 723, y: 446, w: 230, h: 18 },
+            { x: 1005, y: 446, w: 248, h: 18 },
+            { x: 600, y: 466, w: 112, h: 16, moving: true, minX: 470, maxX: 710, speed: 36, direction: 1 },
+            { x: 820, y: 466, w: 112, h: 16, moving: true, minX: 720, maxX: 980, speed: 44, direction: -1 }
+          ],
+          rooms: [
+            { x: 0, w: 425, friction: "high", switchX: 320 },
+            { x: 425, w: 285, friction: "high", switchX: 455 },
+            { x: 710, w: 285, friction: "high", switchX: 748 },
+            { x: 995, w: 285, friction: "high", switchX: 1040 }
+          ],
+          doors: [
+            { x: 425, afterUnit: 2 },
+            { x: 710, afterUnit: 4 },
+            { x: 995, afterUnit: 6 }
+          ],
+          units: [
+            {
+              id: "A", room: 0, x: 84, y: 350, phase: 0.6, phaseGroup: 1,
+              targetCancellation: 91, requiredFriction: "high",
+              window: { period: 10.5, openDuration: 8.4, offset: 0 },
+              splitter: { id: "A", x: 38, y: 280, min: 26, max: 145, target: 0.64, color: "#51cfff", unit: 0, room: 0 },
+              channel: { x: 10, y: 482, w: 142, h: 78, amplitude: 15, direction: 1 }
+            },
+            {
+              id: "B", room: 0, x: 236, y: 350, phase: 1.2, phaseGroup: 1,
+              targetCancellation: 91, requiredFriction: "high",
+              window: { period: 10.5, openDuration: 8.4, offset: 1.7 },
+              splitter: { id: "B", x: 288, y: 280, min: 165, max: 300, target: 0.34, color: "#69f4df", unit: 1, room: 0 },
+              channel: { x: 168, y: 482, w: 142, h: 78, amplitude: 18, direction: -1 }
+            },
+            {
+              id: "C", room: 0, x: 388, y: 350, phase: 1.8, phaseGroup: 1,
+              targetCancellation: 91, requiredFriction: "high",
+              window: { period: 10.5, openDuration: 8.4, offset: 3.4 },
+              splitter: { id: "C", x: 338, y: 280, min: 325, max: 420, target: 0.72, color: "#91d5ff", unit: 2, room: 0 },
+              channel: { x: 326, y: 482, w: 142, h: 78, amplitude: 13, direction: 1 }
+            },
+            {
+              id: "D", room: 1, x: 548, y: 350, phase: 2.2, phaseGroup: 2,
+              targetCancellation: 91, requiredFriction: "zero",
+              window: { period: 10, openDuration: 8, offset: 2.6 },
+              splitter: { id: "D", x: 610, y: 280, min: 470, max: 620, target: 0.36, color: "#c5d5ff", unit: 3, room: 1 },
+              channel: { x: 484, y: 482, w: 142, h: 78, amplitude: 20, direction: -1 }
+            },
+            {
+              id: "E", room: 1, x: 672, y: 350, phase: 2.2, phaseGroup: 2,
+              targetCancellation: 91, requiredFriction: "zero", pressureRequired: true,
+              window: { period: 10, openDuration: 8, offset: 4.1 },
+              splitter: { id: "E", x: 654, y: 280, min: 620, max: 700, target: 0.7, color: "#b1f5ee", unit: 4, room: 1 },
+              channel: { x: 642, y: 482, w: 142, h: 78, amplitude: 22, direction: 1 }
+            },
+            {
+              id: "F", room: 2, x: 818, y: 350, phase: 2.2, phaseGroup: 3,
+              targetCancellation: 92, requiredFriction: "zero",
+              window: { period: 9.5, openDuration: 7.5, offset: 1.3 },
+              splitter: { id: "F", x: 742, y: 280, min: 720, max: 885, target: 0.68, color: "#82ddff", unit: 5, room: 2 },
+              channel: { x: 800, y: 482, w: 142, h: 78, amplitude: 19, direction: -1 }
+            },
+            {
+              id: "G", room: 2, x: 956, y: 350, phase: 2.2, phaseGroup: 3,
+              targetCancellation: 92, requiredFriction: "high",
+              window: { period: 9.5, openDuration: 7.5, offset: 3.5 },
+              splitter: { id: "G", x: 978, y: 280, min: 895, max: 980, target: 0.4, color: "#9affd9", unit: 6, room: 2 },
+              channel: { x: 958, y: 482, w: 142, h: 78, amplitude: 17, direction: 1 }
+            },
+            {
+              id: "H", room: 3, x: 1124, y: 350, phase: 2.2, phaseGroup: 4, syncWith: [5, 6],
+              targetCancellation: 93, requiredFriction: "high",
+              window: { period: 9, openDuration: 7, offset: 5.2 },
+              splitter: { id: "H", x: 1050, y: 280, min: 1010, max: 1248, target: 0.76, color: "#ffe6a1", unit: 7, room: 3 },
+              channel: { x: 1116, y: 482, w: 154, h: 78, amplitude: 24, direction: -1 }
+            }
+          ],
+          icebergs: [
+            { id: "NORTH BERG", x: 526, minX: 330, maxX: 820, y: 508, w: 80, h: 42, period: 11, offset: 2.6, direction: 1, color: "#b9e3eb", affectedUnits: [3, 4] },
+            { id: "SHEAR BERG", x: 830, minX: 700, maxX: 1120, y: 508, w: 96, h: 42, period: 10, offset: 5, direction: -1, color: "#d0e8e9", affectedUnits: [5, 6] },
+            { id: "SOUTH BERG", x: 1120, minX: 850, maxX: 1300, y: 508, w: 86, h: 42, period: 9, offset: 1.8, direction: 1, color: "#c4dbe8", affectedUnits: [7] }
+          ],
+          slidingBlock: { x: 450, y: 524, w: 48, h: 52, vx: 0, room: 1, minX: 442, maxX: 702 },
+          pressurePlate: { x: 638, y: 567, w: 62, h: 15 },
+          amplitudeBurst: { period: 16, duration: 2.6, offset: 8 },
+          instabilityLimit: 100,
+          gateHoldTime: 2.2
         }
       };
 
@@ -965,24 +1148,28 @@
           this.powered = false;
           this.gateOpen = 0;
           this.gateStableTime = 0;
+          this.difficulty = 1;
         }
 
         update(dt, roomFriction, time) {
           this.pressureActive = this.block.x + this.block.w > this.pressurePlate.x
             && this.block.x < this.pressurePlate.x + this.pressurePlate.w;
 
+          this.difficulty = 1 + Math.min(.38, time / 180 * .38);
           const burst = this.definitionBurstPhase(time);
           this.waveBurst = burst < 0;
           this.amplitudeScale = this.waveBurst ? 1.7 : 1;
 
           this.icebergs.forEach(berg => {
-            const phase = ((time + berg.offset) % berg.period) / berg.period;
+            const activePeriod = berg.period / this.difficulty;
+            const phase = ((time + berg.offset) % activePeriod) / activePeriod;
             const triangle = phase < .5 ? phase * 2 : (1 - phase) * 2;
             const previousX = berg.x;
             berg.x = berg.minX + (berg.maxX - berg.minX) * triangle;
             berg.direction = berg.x >= previousX ? 1 : -1;
             berg.calvingFlash = phase < .055 ? 1 - phase / .055 : 0;
             berg.warning = this.units.some(unit => {
+              if (berg.affectedUnits && !berg.affectedUnits.includes(unit.index)) return false;
               const center = unit.channel.x + unit.channel.w / 2;
               return Math.abs(berg.x + berg.w / 2 - center) < 150 && !unit.obstructed;
             });
@@ -995,6 +1182,8 @@
             const phase = ((time + unit.window.offset) % unit.window.period);
             unit.windowOpen = phase < unit.window.openDuration;
             unit.obstructedBy = this.icebergs.find(berg =>
+              (!berg.affectedUnits || berg.affectedUnits.includes(index))
+              &&
               berg.x < unit.channel.x + unit.channel.w && berg.x + berg.w > unit.channel.x
               && berg.y < unit.channel.y + unit.channel.h && berg.y + berg.h > unit.channel.y
             ) || null;
@@ -1004,6 +1193,8 @@
               : 0;
             unit.warning = !unit.windowOpen && unit.window.period - phase < 2
               || !unit.obstructed && this.icebergs.some(berg =>
+                (!berg.affectedUnits || berg.affectedUnits.includes(index))
+                &&
                 Math.abs(berg.x + berg.w / 2 - (unit.channel.x + unit.channel.w / 2)) < 130
               );
 
@@ -1041,7 +1232,9 @@
           });
 
           this.icebergs.forEach(berg => {
-            berg.warning = this.units.some(unit => unit.warning && Math.abs(
+            berg.warning = this.units.some(unit =>
+              (!berg.affectedUnits || berg.affectedUnits.includes(unit.index))
+              && unit.warning && Math.abs(
               berg.x + berg.w / 2 - (unit.channel.x + unit.channel.w / 2)
             ) < 170);
           });
@@ -1076,17 +1269,17 @@
           this.definition = definition;
           this.levelId = definition.id;
           this.player = new Player(definition.playerStart);
-          this.machine = this.levelId === 4
+          this.machine = this.levelId === 4 || this.levelId === 5
             ? new CalvingPassageSystem(definition)
             : this.levelId === 3 ? new FrictionDivideSystem(definition)
               : this.levelId === 2 ? new InterferometerArray(definition) : new Interferometer(definition);
-          this.roomFriction = this.levelId === 3 || this.levelId === 4 ? definition.rooms.map(room => room.friction) : null;
-          this.currentRoom = this.levelId === 3 || this.levelId === 4 ? 0 : null;
-          this.roomSwitches = this.levelId === 3 || this.levelId === 4
+          this.roomFriction = this.levelId >= 3 ? definition.rooms.map(room => room.friction) : null;
+          this.currentRoom = this.levelId >= 3 ? 0 : null;
+          this.roomSwitches = this.levelId >= 3
             ? definition.rooms.map((room, index) => ({ room: index, x: room.switchX }))
             : null;
           this.friction = "high";
-          this.instability = this.levelId === 2 ? 10 : this.levelId === 3 ? 8 : this.levelId === 4 ? 12 : 14;
+          this.instability = this.levelId === 2 ? 10 : this.levelId === 3 ? 8 : this.levelId === 4 ? 12 : this.levelId === 5 ? 16 : 14;
           this.draggedSplitter = null;
           this.dragPointerX = 0;
           this.dragTime = 0;
@@ -1096,6 +1289,8 @@
           this.time = 0;
           this.toastTimer = 0;
           this.impactCooldown = 0;
+          this.impactCount = 0;
+          this.victoryTime = 0;
           this.zeroFrictionShown = false;
           this.snow = Array.from({ length: 92 }, (_, i) => ({
             x: (i * 197 + 31) % W,
@@ -1109,7 +1304,25 @@
         }
 
         update(dt) {
-          if (this.paused || this.finished) return;
+          if (this.paused) return;
+          if (this.finished) {
+            if (this.levelId === 5 && this.won) {
+              this.victoryTime += dt;
+              this.time += dt;
+              this.snow.forEach(p => {
+                p.y += p.speed * dt;
+                p.x += p.drift * dt;
+                if (p.y > H) { p.y = -4; p.x = Math.random() * W; }
+                if (p.x < 0) p.x = W;
+                if (p.x > W) p.x = 0;
+              });
+              this.machine.fragments.forEach(fragment => {
+                fragment.x += (fragment.speed + fragment.drift) * dt;
+                if (fragment.x > W + 12) fragment.x = -12;
+              });
+            }
+            return;
+          }
           this.time += dt;
           const input = {
             left: this.keys.ArrowLeft || this.keys.KeyA,
@@ -1118,8 +1331,8 @@
             down: this.keys.ArrowDown || this.keys.KeyS
           };
           const previousPlayerX = this.player.x;
-          if (this.levelId === 2 || this.levelId === 3 || this.levelId === 4) this.updateMovingPlatforms(dt);
-          if (this.levelId === 3 || this.levelId === 4) {
+          if (this.levelId === 2 || this.levelId >= 3) this.updateMovingPlatforms(dt);
+          if (this.levelId >= 3) {
             this.currentRoom = this.getPlayerRoom();
             this.friction = this.roomFriction[this.currentRoom];
             this.updateSlidingBlock(dt);
@@ -1143,7 +1356,7 @@
             const activeUnits = this.machine.units.filter(unit => unit.powered && !unit.solved);
             if (activeUnits.length) this.instability = Math.min(100, this.instability + dt * (0.15 + activeUnits.length * 0.12));
             else this.instability = Math.max(0, this.instability - dt * 1.6);
-          } else if (this.levelId === 4) {
+          } else if (this.levelId === 4 || this.levelId === 5) {
             this.currentRoom = this.getPlayerRoom();
             this.friction = this.roomFriction[this.currentRoom];
             this.applyCalvingLocks(previousPlayerX);
@@ -1152,7 +1365,10 @@
             this.machine.update(dt, this.roomFriction, this.time);
             this.checkCalvingCollision(dt);
             const activeUnits = this.machine.units.filter(unit => unit.powered && !unit.solved);
-            if (activeUnits.length) this.instability = Math.min(100, this.instability + dt * (0.18 + activeUnits.length * 0.12));
+            if (activeUnits.length) {
+              const stagePressure = this.levelId === 5 ? 0.2 + this.machine.units.filter(unit => unit.solved).length * 0.025 : 0.18;
+              this.instability = Math.min(100, this.instability + dt * (stagePressure + activeUnits.length * 0.12));
+            }
             else this.instability = Math.max(0, this.instability - dt * 1.4);
           } else {
             this.machine.update(dt);
@@ -1180,7 +1396,12 @@
 
         getPlayerRoom() {
           const center = this.player.x + this.player.w / 2;
-          if (this.levelId === 4) return Math.max(0, Math.min(2, Math.floor(center / (W / 3))));
+          if (this.definition.rooms) {
+            const roomIndex = this.definition.rooms.findIndex((room, index) =>
+              center >= room.x && (center < room.x + room.w || index === this.definition.rooms.length - 1)
+            );
+            return Math.max(0, roomIndex);
+          }
           return Math.max(0, Math.min(3, Math.floor(center / 320)));
         }
 
@@ -1226,6 +1447,19 @@
         }
 
         applyCalvingLocks(previousPlayerX) {
+          if (this.levelId === 5) {
+            this.definition.doors.forEach(door => {
+              if (this.machine.units[door.afterUnit].solved) return;
+              if (this.player.vx >= 0 && previousPlayerX + this.player.w <= door.x && this.player.x + this.player.w > door.x) {
+                this.player.x = door.x - this.player.w;
+                this.player.vx = 0;
+              } else if (this.player.vx < 0 && previousPlayerX >= door.x && this.player.x < door.x) {
+                this.player.x = door.x;
+                this.player.vx = 0;
+              }
+            });
+            return;
+          }
           [426, 853].forEach((doorX, index) => {
             const unlocked = index === 0
               ? this.machine.units[1].solved && this.machine.pressureActive
@@ -1278,11 +1512,13 @@
         updateMovingPlatforms(dt) {
           this.definition.platforms.filter(platform => platform.moving).forEach(platform => {
             const previousX = platform.x;
-            const roomWidth = this.levelId === 4 ? W / 3 : 320;
-            const roomCount = this.levelId === 4 ? 3 : 4;
-            const platformRoom = Math.max(0, Math.min(roomCount - 1, Math.floor((platform.x + platform.w / 2) / roomWidth)));
-            const state = this.levelId === 3 || this.levelId === 4 ? this.roomFriction[platformRoom] : this.friction;
-            const frictionScale = (this.levelId === 3 || this.levelId === 4) && state === "high" ? .32 : 1;
+            const platformCenter = platform.x + platform.w / 2;
+            const platformRoom = this.definition.rooms
+              ? Math.max(0, this.definition.rooms.findIndex((room, index) =>
+                platformCenter >= room.x && (platformCenter < room.x + room.w || index === this.definition.rooms.length - 1)))
+              : Math.max(0, Math.min(3, Math.floor(platformCenter / 320)));
+            const state = this.levelId >= 3 ? this.roomFriction[platformRoom] : this.friction;
+            const frictionScale = this.levelId >= 3 && state === "high" ? .32 : 1;
             platform.x += platform.speed * frictionScale * platform.direction * dt;
             if (platform.x <= platform.minX) {
               platform.x = platform.minX;
@@ -1329,6 +1565,7 @@
           player.x = playerCenter < hit.x + hit.w / 2 ? hit.x - player.w - 3 : hit.x + hit.w + 3;
           player.vx = playerCenter < hit.x + hit.w / 2 ? -120 : 120;
           this.instability = Math.min(100, this.instability + 12);
+          this.impactCount++;
           this.impactCooldown = 2.4;
           this.showToast(`${hit.id} impact! The warning pulse marks its path—stay on the high ice walk.`);
         }
@@ -1348,19 +1585,32 @@
         finish(won, loseReason) {
           this.finished = true;
           this.won = won;
+          const finalLevel = this.levelId === 5;
+          const score = Math.max(0, Math.round(100 - this.instability * .35 - this.impactCount * 8 - this.time * .08));
+          const completionTime = `${String(Math.floor(this.time / 60)).padStart(2, "0")}:${String(Math.floor(this.time % 60)).padStart(2, "0")}`;
+          if (won && finalLevel) {
+            this.machine.waveBurst = false;
+            this.machine.amplitudeScale = 1;
+            this.machine.icebergs.forEach(berg => { berg.warning = false; berg.calvingFlash = 0; });
+          }
           ui.endTitle.textContent = won
-            ? this.levelId === 4 ? "The calving passage is calm"
+            ? finalLevel ? "THE FJORD IS AT PEACE"
+            : this.levelId === 4 ? "The calving passage is calm"
               : this.levelId === 3 ? "The divide is synchronized" : this.levelId === 2 ? "The floes fall silent" : "The fjord is silent"
             : "Signal lost";
           ui.endCopy.textContent = won
-            ? this.levelId === 4
+            ? finalLevel
+              ? `All eight wave-splitters are synchronized. The channels have fallen calm, the calving has stopped, and the final passage is open.\n\nTotal completion time: ${completionTime} · Performance score: ${score}/100 · Levels completed: 5/5`
+              : this.levelId === 4
               ? "All five interferometer nodes are synchronized, the pressure lock is engaged, and the reinforced exit is open."
               : this.levelId === 3
               ? "All four rooms are tuned, the pressure plate is holding, and the final two paths are synchronized. The mechanical locks release and the exit is open."
               : this.levelId === 2
               ? "All three channels are stable. You read the floe paths, alternated friction states, and opened the far gate."
               : "Both wave paths are in phase opposition. The channel is calm, the gate is open, and your first interferometer is tuned."
-            : loseReason || (this.levelId === 4
+            : loseReason || (this.levelId === 5
+              ? "The fjord instability overwhelmed the network. Restart and work through each phase, using the calving warnings and room friction indicators."
+              : this.levelId === 4
               ? "The fjord's instability overwhelmed the passage. Watch the calving warnings, wait for a clear channel, and stabilize each node in sequence."
               : this.levelId === 3
               ? "The instability overwhelmed the divided facility. Retry, alternate the room friction states, and keep the pressure block on its plate."
@@ -1368,6 +1618,9 @@
               ? "The channel instability reached its limit. Reposition the splitters, wait for the floes to clear, and use both friction states."
               : "The ripples overwhelmed the channel. Restart and align both splitters with their cyan calibration marks.");
           document.getElementById("next-level-button").hidden = !(won && this.levelId === 1);
+          document.getElementById("restart-game-button").hidden = !(won && finalLevel);
+          document.getElementById("main-menu-button").hidden = !(won && finalLevel);
+          document.getElementById("restart-button").hidden = won && finalLevel;
           ui.end.classList.add("visible");
         }
 
@@ -1385,6 +1638,8 @@
             drawLevelThree(this);
           } else if (this.levelId === 4) {
             drawLevelFour(this);
+          } else if (this.levelId === 5) {
+            drawLevelFive(this);
           } else {
             drawBackground(this);
             drawPlatforms(this);
@@ -2445,9 +2700,9 @@
           ctx.shadowBlur = 0;
           ctx.fillStyle = "#ecf9f5";
           ctx.font = "700 8px Trebuchet MS";
-          ctx.fillText(game.levelId === 4 ? `NODE ${unit.id}` : `UNIT ${index + 1}`, unit.x, unit.y + 44);
+          ctx.fillText(game.levelId >= 4 ? `NODE ${unit.id}` : `UNIT ${index + 1}`, unit.x, unit.y + 44);
           ctx.fillStyle = unit.solved ? "#78ffdc" : live ? "#94eaff" : "#b5cbd0";
-          ctx.fillText(unit.solved ? "PHASE LOCKED" : live ? "ENERGIZED" : available ? "SPACE TO POWER" : "WAVE LINK LOCKED", unit.x, unit.y + 56);
+          ctx.fillText(game.levelId === 5 && unit.id === "H" ? "CENTRAL SYNC" : unit.solved ? "PHASE LOCKED" : live ? "ENERGIZED" : available ? "SPACE TO POWER" : "WAVE LINK LOCKED", unit.x, unit.y + 56);
         });
       }
 
@@ -2461,6 +2716,180 @@
         drawLevelThreeRigs(game);
         drawCalvingIcebergs(game);
         drawGate(game);
+      }
+
+      function drawLevelFive(game) {
+        drawLevelFiveBackground(game);
+        drawLevelFourChannels(game);
+        drawLevelFivePlatforms(game);
+        drawLevelFiveDoors(game);
+        drawLevelThreeSwitches(game);
+        drawLevelThreeBlock(game);
+        drawLevelThreeRigs(game);
+        drawCalvingIcebergs(game);
+        drawGate(game);
+      }
+
+      function drawLevelFiveBackground(game) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#06172b");
+        sky.addColorStop(.42, "#28576f");
+        sky.addColorStop(1, "#b8d5d9");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        drawMountain(-20, 380, 420, "#1b4058", "#e7f6f1", .2);
+        drawMountain(270, 376, 470, "#254c64", "#eaf7f2", .23);
+        drawMountain(825, 380, 490, "#1c445e", "#ebf7f0", .22);
+
+        const aurora = ctx.createRadialGradient(646, 220, 12, 646, 220, 600);
+        aurora.addColorStop(0, "#82ffe055");
+        aurora.addColorStop(.46, "#57d9ef20");
+        aurora.addColorStop(1, "#57d9ef00");
+        ctx.fillStyle = aurora;
+        ctx.fillRect(0, 35, W, 475);
+
+        ctx.save();
+        ctx.translate(642, 0);
+        ctx.shadowColor = "#8eeeff44";
+        ctx.shadowBlur = 34;
+        ctx.fillStyle = "#b8d9df";
+        ctx.strokeStyle = "#f3fffb";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-245, 380);
+        ctx.lineTo(-205, 295);
+        ctx.lineTo(-151, 317);
+        ctx.lineTo(-98, 214);
+        ctx.lineTo(-51, 251);
+        ctx.lineTo(7, 152);
+        ctx.lineTo(62, 231);
+        ctx.lineTo(105, 201);
+        ctx.lineTo(168, 300);
+        ctx.lineTo(215, 275);
+        ctx.lineTo(257, 380);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#effcf6";
+        ctx.beginPath();
+        ctx.moveTo(-98, 214); ctx.lineTo(-51, 251); ctx.lineTo(7, 152);
+        ctx.lineTo(62, 231); ctx.lineTo(105, 201); ctx.lineTo(151, 279);
+        ctx.lineTo(48, 260); ctx.lineTo(4, 292); ctx.lineTo(-45, 261); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = `rgba(185,255,245,${.35 + Math.sin(game.time * 2) * .15})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-40, 260); ctx.lineTo(-20, 330); ctx.lineTo(2, 309);
+        ctx.lineTo(28, 374); ctx.moveTo(98, 270); ctx.lineTo(82, 324); ctx.lineTo(110, 350);
+        ctx.stroke();
+        ctx.restore();
+
+        game.definition.rooms.forEach((room, index) => {
+          const high = game.roomFriction[index] === "high";
+          ctx.fillStyle = high ? "#83eaff12" : "#ffbc7718";
+          ctx.fillRect(room.x + 3, 224, room.w - 6, 355);
+          ctx.strokeStyle = high ? "#91eaff45" : "#ffc37a55";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(room.x + 5, 226, room.w - 10, 351);
+          ctx.fillStyle = "#061d30bd";
+          ctx.fillRect(room.x + 10, 231, room.w - 20, 25);
+          ctx.fillStyle = "#e7f8f2";
+          ctx.font = "700 8px Trebuchet MS";
+          ctx.textAlign = "left";
+          ctx.fillText(["NORTHERN ARRAY", "CALVING PASS", "SOUTHERN ARRAY", "CENTRAL LOCK"][index], room.x + 16, 247);
+          ctx.textAlign = "right";
+          ctx.fillStyle = high ? "#7ce7ff" : "#ffc77d";
+          ctx.fillText(high ? "HIGH FRICTION" : "ZERO FRICTION", room.x + room.w - 13, 247);
+        });
+
+        ctx.fillStyle = "#0e3c50";
+        ctx.fillRect(0, 466, W, 112);
+        for (let x = 0; x < W; x += 24) {
+          const swell = Math.sin(game.time * 2.4 + x * .027) * 4;
+          ctx.fillStyle = x % 3 ? "#26738a" : "#4b9dad";
+          ctx.fillRect(x, 472 + swell, 18, 2);
+          ctx.fillStyle = "#b9f4f0";
+          ctx.fillRect(x + 5, 482 + swell, 10, 1);
+        }
+
+        const calm = game.won ? Math.min(1, game.victoryTime / 5) : 0;
+        if (calm > 0) {
+          ctx.fillStyle = `rgba(145,255,229,${calm * .16})`;
+          ctx.fillRect(0, 466, W, 112);
+          ctx.fillStyle = `rgba(220,255,246,${calm * .45})`;
+          ctx.font = "700 20px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText("THE FJORD IS AT PEACE", W / 2, 457);
+        }
+
+        ctx.fillStyle = "#e3f0e9";
+        ctx.fillRect(0, 580, W, 13);
+        ctx.fillStyle = "#f8fcf6";
+        ctx.fillRect(0, 576, W, 7);
+        ctx.fillStyle = "#bfd9d9";
+        for (let x = 0; x < W; x += 36) {
+          ctx.beginPath();
+          ctx.moveTo(x, 580); ctx.lineTo(x + 12, 567 + (x % 3) * 3); ctx.lineTo(x + 28, 580);
+          ctx.closePath(); ctx.fill();
+        }
+        const fog = ctx.createLinearGradient(0, 374, 0, 478);
+        fog.addColorStop(0, "#e5ffff00");
+        fog.addColorStop(1, "#d5faff30");
+        ctx.fillStyle = fog;
+        ctx.fillRect(0, 374, W, 104);
+      }
+
+      function drawLevelFivePlatforms(game) {
+        game.definition.platforms.forEach((platform, index) => {
+          if (index === 0) return;
+          const center = platform.x + platform.w / 2;
+          const roomIndex = game.definition.rooms.findIndex((room, i) =>
+            center >= room.x && (center < room.x + room.w || i === game.definition.rooms.length - 1));
+          const high = game.roomFriction[Math.max(0, roomIndex)] === "high";
+          roundRect(platform.x, platform.y, platform.w, platform.h, 5,
+            platform.moving ? "#5c9da6" : high ? "#4c6f7a" : "#796b61", "#e3f5ef");
+          ctx.fillStyle = high ? "#edfbf5" : "#ffe0bb";
+          ctx.fillRect(platform.x - 3, platform.y - 5, platform.w + 6, 6);
+          ctx.fillStyle = high ? "#a8c9cd" : "#d7b99d";
+          for (let x = platform.x + 14; x < platform.x + platform.w - 8; x += 32) {
+            ctx.fillRect(x, platform.y + 9, 17, 2);
+          }
+          if (platform.moving) {
+            ctx.fillStyle = "#e9fff7";
+            ctx.font = "700 7px Trebuchet MS";
+            ctx.textAlign = "center";
+            ctx.fillText("DRIFT PLATFORM", center, platform.y - 9);
+          }
+        });
+      }
+
+      function drawLevelFiveDoors(game) {
+        game.definition.doors.forEach((door, index) => {
+          const unlocked = game.machine.units[door.afterUnit].solved;
+          ctx.fillStyle = "#203d4b";
+          ctx.fillRect(door.x - 8, 320, 16, 258);
+          ctx.strokeStyle = unlocked ? "#72ffda" : "#c3d8d8";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(door.x - 18, 330, 36, 226);
+          const lift = unlocked ? 42 : 0;
+          ctx.fillStyle = unlocked ? "#4c8b87" : "#506d77";
+          ctx.fillRect(door.x - 14, 338 - lift, 28, 208);
+          ctx.strokeStyle = unlocked ? "#aaffec" : "#a5c4c7";
+          ctx.lineWidth = 2;
+          for (let offset = -8; offset <= 8; offset += 8) {
+            ctx.beginPath();
+            ctx.moveTo(door.x + offset, 344 - lift);
+            ctx.lineTo(door.x + offset, 540 - lift);
+            ctx.stroke();
+          }
+          ctx.fillStyle = unlocked ? "#83ffdf" : "#ffd28b";
+          ctx.beginPath(); ctx.arc(door.x, 323, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#e6f4f2";
+          ctx.font = "700 7px Trebuchet MS";
+          ctx.textAlign = "center";
+          ctx.fillText(unlocked ? `PHASE LOCK ${index + 1} OPEN` : `PHASE LOCK ${index + 1}`, door.x, 310);
+        });
       }
 
       function drawLevelFourBackground(game) {
@@ -2546,7 +2975,8 @@
           ctx.beginPath();
           ctx.roundRect(ch.x + 3, ch.y + 3, ch.w - 6, ch.h - 6, 8);
           ctx.clip();
-          const amp = ch.amplitude * game.machine.amplitudeScale
+          const victoryFade = game.levelId === 5 && game.won ? Math.max(0, 1 - game.victoryTime / 5) : 1;
+          const amp = ch.amplitude * game.machine.amplitudeScale * victoryFade
             * (1 - unit.cancellation / 135) * (unit.obstructed ? 1.55 : 1);
           for (let row = 0; row < 5; row++) {
             const baseY = ch.y + 12 + row * 13;
@@ -2737,19 +3167,25 @@
         const second = game.levelId === 2;
         const third = game.levelId === 3;
         const fourth = game.levelId === 4;
-        ui.levelTitle.textContent = fourth ? "Level 4: The Calving Passage" : third ? "Level 3: The Friction Divide" : second ? "Level 2: The Shifting Floes" : "Level 1: The Silent Fjord";
-        ui.levelLink.textContent = fourth ? "← BACK TO LEVEL 1" : third ? "PLAY LEVEL 4 →" : second ? "PLAY LEVEL 3 →" : "PLAY LEVEL 2 →";
-        ui.hud.classList.toggle("level-two-mode", second || third || fourth);
+        const fifth = game.levelId === 5;
+        ui.levelTitle.textContent = fifth ? "Level 5: The Great Interference" : fourth ? "Level 4: The Calving Passage" : third ? "Level 3: The Friction Divide" : second ? "Level 2: The Shifting Floes" : "Level 1: The Silent Fjord";
+        ui.levelLink.textContent = fifth ? "← BACK TO LEVEL 1" : fourth ? "PLAY LEVEL 5 →" : third ? "PLAY LEVEL 4 →" : second ? "PLAY LEVEL 3 →" : "PLAY LEVEL 2 →";
+        ui.hud.classList.toggle("level-two-mode", second || third || fourth || fifth);
         ui.hud.classList.toggle("level-three-mode", third);
         ui.hud.classList.toggle("level-four-mode", fourth);
+        ui.hud.classList.toggle("level-five-mode", fifth);
         ui.levelTwoHud.classList.toggle("visible", second || third);
         ui.levelThreeHud.classList.toggle("visible", third);
         ui.levelFourHud.classList.toggle("visible", fourth);
+        ui.levelFiveHud.classList.toggle("visible", fifth);
         ui.warningRow.style.display = second ? "" : "none";
-        ui.instabilityRow.style.display = second || third || fourth ? "none" : "";
-        ui.frictionRow.style.display = fourth ? "none" : "";
+        ui.instabilityRow.style.display = second || third || fourth || fifth ? "none" : "";
+        ui.frictionRow.style.display = fourth || fifth ? "none" : "";
         ui.positionsRow.style.display = "";
         ui.nextLevel.hidden = true;
+        document.getElementById("restart-game-button").hidden = true;
+        document.getElementById("main-menu-button").hidden = true;
+        document.getElementById("restart-button").hidden = false;
       }
 
       function drawHUD(game) {
@@ -2765,6 +3201,10 @@
         }
         if (game.levelId === 4) {
           drawLevelFourHUD(game);
+          return;
+        }
+        if (game.levelId === 5) {
+          drawLevelFiveHUD(game);
           return;
         }
         const cancellation = Math.round(game.machine.cancellation);
@@ -3011,6 +3451,98 @@
         }
       }
 
+      function drawLevelFiveHUD(game) {
+        const units = game.machine.units;
+        const solved = units.filter(unit => unit.solved).length;
+        const nextUnit = units.find(unit => !unit.solved);
+        const phase = solved < 3 ? 1 : solved < 5 ? 2 : solved < 7 ? 3 : 4;
+        const phaseNames = ["Restore the northern channel", "Navigate the moving ice", "Synchronize the southern network", "The Great Interference"];
+        const stability = Math.max(0, 100 - Math.round(game.instability));
+        const cancellation = Math.round(game.machine.cancellation);
+        ui.alignment.textContent = `${solved} / 8 SYNCHRONIZED`;
+        ui.alignment.className = "hud-value " + (solved === 8 ? "good" : solved ? "warn" : "");
+        ui.cancellation.textContent = `${cancellation}%`;
+        ui.meter.style.width = `${cancellation}%`;
+        ui.meter.style.background = game.machine.waveBurst
+          ? "linear-gradient(90deg,#ff9c6a,#ffd68e)"
+          : "linear-gradient(90deg,#3baddd,#80ffe0)";
+        ui.friction.textContent = `ROOM ${game.currentRoom + 1} · ${game.friction.toUpperCase()} FRICTION`;
+        ui.friction.className = "hud-value " + (game.friction === "high" ? "" : "warn");
+        ui.positions.textContent = units.map(unit => {
+          const splitter = unit.splitter;
+          return `${unit.id} ${Math.round((splitter.x - splitter.min) / (splitter.max - splitter.min) * 100)}%`;
+        }).join(" · ");
+        ui.gate.textContent = game.machine.gateOpen >= 1 ? "OPEN — REACH IT" : `${Math.round(game.machine.gateOpen * 100)}% · LOCKED`;
+        ui.gate.className = "hud-value " + (game.machine.gateOpen > 0 ? "good" : "");
+        ui.finalPhase.textContent = `PHASE ${phase} · ${phaseNames[phase - 1].toUpperCase()}`;
+        ui.finalStability.textContent = `${stability}%`;
+        ui.finalStability.className = "hud-value " + (stability < 30 ? "warn" : "good");
+        ui.finalStabilityMeter.style.width = `${stability}%`;
+        ui.finalStabilityMeter.style.background = stability < 30 ? "linear-gradient(90deg,#ffb75e,#ff625f)" : "linear-gradient(90deg,#3baddd,#80ffe0)";
+        ui.finalAmplitude.textContent = game.machine.waveBurst ? "OVERLOAD · 1.7×" : `CALM · ${game.machine.amplitudeScale.toFixed(1)}×`;
+        ui.finalAmplitude.className = "hud-value " + (game.machine.waveBurst ? "warn" : "good");
+        ui.finalInstability.textContent = `${Math.round(game.instability)}%`;
+        ui.finalInstability.className = "hud-value " + (game.instability > 70 ? "warn" : "");
+        ui.finalGate.textContent = game.machine.gateOpen >= 1 ? "OPEN" : `${Math.round(game.machine.gateOpen * 100)}%`;
+        ui.finalGate.className = "hud-value " + (game.machine.gateOpen > 0 ? "good" : "");
+
+        units.forEach((unit, index) => {
+          const row = ui.finalChannels[index];
+          const meter = row.querySelector(".meter span");
+          const status = row.querySelector("b");
+          const value = Math.round(unit.cancellation);
+          meter.style.width = `${value}%`;
+          meter.style.background = unit.solved ? "#78ffdb" : unit.obstructed ? "#ffbd75" : "#62dafa";
+          status.textContent = unit.solved ? "STABLE" : unit.obstructed ? "BERG" : !unit.windowOpen || game.machine.waveBurst ? "WAIT" : unit.powered ? `${value}%` : "LINK";
+          status.style.color = unit.solved ? "#77ffdb" : unit.obstructed ? "#ffd08b" : "#d8edf2";
+        });
+
+        game.roomFriction.forEach((state, index) => {
+          const row = ui.finalRooms[index];
+          const meter = row.querySelector(".meter span");
+          const status = row.querySelector("b");
+          const roomUnit = units.find(unit => !unit.solved && unit.room === index)
+            || [...units].reverse().find(unit => unit.room === index);
+          const required = roomUnit ? roomUnit.requiredFriction : "high";
+          const matches = state === required;
+          meter.style.width = state === "high" ? "100%" : "36%";
+          meter.style.background = state === "high" ? "#70e5ff" : "#ffbc78";
+          status.textContent = `${state.toUpperCase()} · ${matches ? "SET" : "SWITCH"}`;
+          status.style.color = matches ? "#78ffdc" : "#ffd08b";
+        });
+
+        const blockedUnit = units.find(unit => !unit.solved && unit.obstructed);
+        const warnedBerg = game.machine.icebergs.find(berg => berg.warning);
+        ui.finalWarning.textContent = blockedUnit ? `${blockedUnit.id} BLOCKED` : warnedBerg ? `${warnedBerg.id} INBOUND` : "CLEAR";
+        ui.finalWarning.className = "hud-value " + (blockedUnit || warnedBerg ? "warn" : "good");
+
+        const objective = nextUnit
+          ? nextUnit.index < 3 ? "RESTORE NORTH"
+            : nextUnit.index < 5 ? "NAVIGATE MOVING ICE"
+              : nextUnit.index < 7 ? "SYNC SOUTHERN NETWORK" : "THE GREAT INTERFERENCE"
+          : game.machine.gateOpen >= 1 ? "REACH FINAL EXIT" : "OPEN FINAL GATE";
+        ui.finalObjective.textContent = objective;
+        if (!nextUnit) {
+          ui.tutorial.innerHTML = game.machine.gateOpen >= 1
+            ? "<strong>THE FJORD IS STABLE.</strong> The final passage is open. Reach the glowing gate."
+            : "<strong>ALL EIGHT PATHS ARE SYNCHRONIZED.</strong> Keep the pressure plate engaged while the final gate opens.";
+        } else if (nextUnit.pressureRequired && !game.machine.pressureActive) {
+          ui.tutorial.innerHTML = "<strong>PHASE 2 · ICE BLOCK.</strong> Set Room 2 to zero friction and push the block onto its pressure plate. Use <kbd>W</kbd> at the broad gap beside Bulkhead 1 to rise above the block.";
+        } else if (nextUnit.index === 5 && game.player.x + game.player.w < game.definition.rooms[2].x) {
+          ui.tutorial.innerHTML = "<strong>PHASE 3 · SOUTHERN NETWORK.</strong> Return to the broad gap beside Bulkhead 1, press <kbd>W</kbd> to reach the raised ice walk, and cross above the pressure block.";
+        } else if (game.roomFriction[nextUnit.room] !== nextUnit.requiredFriction) {
+          ui.tutorial.innerHTML = `<strong>ROOM ${nextUnit.room + 1} · ${nextUnit.requiredFriction.toUpperCase()} FRICTION.</strong> Toggle with <kbd>E</kbd> or use the room switch, then power Node ${nextUnit.id}.`;
+        } else if (!nextUnit.powered) {
+          ui.tutorial.innerHTML = `<strong>PHASE ${phase} · NODE ${nextUnit.id}.</strong> Reach the rig, press <kbd>Space</kbd>, then drag splitter ${nextUnit.id} to its cyan mark.`;
+        } else if (nextUnit.obstructed || nextUnit.warning || !nextUnit.windowOpen || game.machine.waveBurst) {
+          ui.tutorial.innerHTML = `<strong>${nextUnit.obstructed ? "BERG REFLECTION" : "CALVING WARNING"} · NODE ${nextUnit.id}.</strong> Keep clear of the marked path; hold alignment until the channel is clear and the wave surge passes.`;
+        } else if (nextUnit.syncWith) {
+          ui.tutorial.innerHTML = "<strong>PHASE 4 · CENTRAL SYNCHRONIZATION.</strong> Tune Node H to the cyan mark; match its phase with the stabilized southern paths.";
+        } else {
+          ui.tutorial.innerHTML = `<strong>${phaseNames[phase - 1].toUpperCase()}.</strong> Align splitter ${nextUnit.id} and hold its ${nextUnit.requiredFriction}-friction state through the safe opening.`;
+        }
+      }
+
       function canvasPoint(event) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -3023,9 +3555,9 @@
         if (level.paused || level.finished) return;
         const point = canvasPoint(event);
         const nearest = level.machine.splitters.find(s => Math.abs(point.x - s.x) < 28 && Math.abs(point.y - s.y) < 30
-          && ((level.levelId !== 2 && level.levelId !== 3 && level.levelId !== 4)
+          && ((level.levelId !== 2 && level.levelId !== 3 && level.levelId !== 4 && level.levelId !== 5)
             || level.machine.units[s.unit].powered && !level.machine.units[s.unit].solved));
-        if (nearest && (level.levelId === 2 || level.levelId === 3 || level.levelId === 4 || level.machine.powered)) {
+        if (nearest && (level.levelId === 2 || level.levelId === 3 || level.levelId === 4 || level.levelId === 5 || level.machine.powered)) {
           level.draggedSplitter = nearest.id;
           level.dragPointerX = point.x;
           level.dragTime = performance.now() / 1000;
@@ -3047,8 +3579,8 @@
         const elapsed = Math.max(.001, now - level.dragTime);
         const delta = point.x - level.dragPointerX;
         splitter.x = Math.max(splitter.min, Math.min(splitter.max, point.x));
-        const splitterFriction = level.levelId === 3 || level.levelId === 4 ? level.roomFriction[splitter.room] : level.friction;
-        if ((level.levelId === 2 || level.levelId === 3 || level.levelId === 4) && splitterFriction === "zero") {
+        const splitterFriction = level.levelId >= 3 ? level.roomFriction[splitter.room] : level.friction;
+        if ((level.levelId === 2 || level.levelId === 3 || level.levelId === 4 || level.levelId === 5) && splitterFriction === "zero") {
           splitter.vx = Math.max(-35, Math.min(35, delta / elapsed * .04));
         } else {
           splitter.vx = 0;
@@ -3072,9 +3604,9 @@
         }
         if (level.finished || level.paused || event.repeat) return;
         if (key === "KeyE") {
-          const currentFriction = level.levelId === 3 || level.levelId === 4 ? level.roomFriction[level.currentRoom] : level.friction;
+          const currentFriction = level.levelId >= 3 ? level.roomFriction[level.currentRoom] : level.friction;
           setFriction(currentFriction === "high" ? "zero" : "high");
-          if (level.levelId === 3 || level.levelId === 4) {
+          if (level.levelId >= 3) {
             level.showToast(`Room ${level.currentRoom + 1} set to ${level.friction} friction. Other rooms keep their own state.`);
           } else if (level.friction === "zero" && !level.zeroFrictionShown) {
             level.zeroFrictionShown = true;
@@ -3093,8 +3625,17 @@
       window.addEventListener("blur", () => { level.keys = {}; });
       document.getElementById("resume-button").addEventListener("click", () => { level.paused = false; });
       document.getElementById("restart-button").addEventListener("click", restart);
-      document.getElementById("level-link").addEventListener("click", () => startLevel(level.levelId === 4 ? 1 : level.levelId + 1));
+      document.getElementById("level-link").addEventListener("click", () => startLevel(level.levelId === 5 ? 1 : level.levelId + 1));
       document.getElementById("next-level-button").addEventListener("click", () => startLevel(2));
+      document.getElementById("restart-game-button").addEventListener("click", () => startLevel(1));
+      document.getElementById("main-menu-button").addEventListener("click", () => {
+        ui.end.classList.remove("visible");
+        ui.mainMenu.classList.add("visible");
+      });
+      document.getElementById("start-game-button").addEventListener("click", () => {
+        ui.mainMenu.classList.remove("visible");
+        startLevel(1);
+      });
 
       function interact() {
         if (level.levelId === 2) {
@@ -3105,7 +3646,7 @@
           interactLevelThree();
           return;
         }
-        if (level.levelId === 4) {
+        if (level.levelId === 4 || level.levelId === 5) {
           interactLevelFour();
           return;
         }
@@ -3178,7 +3719,11 @@
       function interactLevelFour() {
         const playerCenter = level.player.x + level.player.w / 2;
         const nearbySwitch = level.roomSwitches.find(item => Math.abs(playerCenter - item.x) < 44);
-        if (nearbySwitch) {
+        const nextUnit = level.machine.units.find(unit => !unit.solved);
+        const nodeInRange = nextUnit && Math.abs(playerCenter - nextUnit.x) < (level.levelId === 5 ? 125 : 94);
+        const switchTakesPriority = nearbySwitch && (level.levelId !== 5 || !nodeInRange
+          || level.roomFriction[nextUnit.room] !== nextUnit.requiredFriction);
+        if (switchTakesPriority) {
           const current = level.roomFriction[nearbySwitch.room];
           setFriction(current === "high" ? "zero" : "high", nearbySwitch.room);
           level.showToast(`Room ${nearbySwitch.room + 1} switched to ${level.roomFriction[nearbySwitch.room]} friction.`);
@@ -3186,14 +3731,15 @@
           return;
         }
 
-        const nextUnit = level.machine.units.find(unit => !unit.solved);
-        if (nextUnit && Math.abs(playerCenter - nextUnit.x) < 94) {
+        if (nodeInRange) {
           if (nextUnit.index > 0 && !level.machine.units[nextUnit.index - 1].solved) {
             level.showToast(`Wave lock engaged. Stabilize Node ${level.machine.units[nextUnit.index - 1].id} first.`);
             return;
           }
           if (nextUnit.pressureRequired && !level.machine.pressureActive) {
-            level.showToast("Node B is pressure-locked. Set Room 1 to zero friction and slide the block onto its plate.");
+            level.showToast(level.levelId === 5
+              ? "Node E is pressure-locked. Set Room 2 to zero friction and slide the block onto its plate."
+              : "Node B is pressure-locked. Set Room 1 to zero friction and slide the block onto its plate.");
             return;
           }
           if (nextUnit.powered) {
@@ -3209,7 +3755,7 @@
       }
 
       function setFriction(state, roomIndex) {
-        if (level.levelId === 3 || level.levelId === 4) {
+        if (level.levelId >= 3) {
           const room = roomIndex === undefined ? level.currentRoom : roomIndex;
           level.roomFriction[room] = state;
           if (room === level.currentRoom) level.friction = state;
@@ -3227,6 +3773,7 @@
         level = new FjordLevel(LEVELS[level.levelId]);
         ui.end.classList.remove("visible");
         ui.pause.classList.remove("visible");
+        ui.mainMenu.classList.remove("visible");
         lastHudUpdate = 0;
         updateHUDNow();
       }
@@ -3235,6 +3782,7 @@
         level = new FjordLevel(LEVELS[id]);
         ui.end.classList.remove("visible");
         ui.pause.classList.remove("visible");
+        ui.mainMenu.classList.remove("visible");
         lastHudUpdate = 0;
         updateHUDNow();
       }
