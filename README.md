@@ -139,3 +139,12 @@ This project provides an opportunity to develop practical technical skills.
 - Improve logical thinking and problem-solving.
 - Learn project organisation and version control.
 - Gain experience in testing and debugging.
+- Version Control
+
+Git and GitHub help manage the development of Fjord Interferometer.
+
+- Track changes made to project files.
+- Maintain a history of development updates.
+- Document new features through commits.
+- Support organised project collaboration.
+- Keep the project source code available in a repository.
