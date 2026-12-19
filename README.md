@@ -45,3 +45,15 @@ Sound can help create an immersive atmosphere throughout Fjord Interferometer.
 - Sound settings can help players manage the audio experience.
 
 The sound design aims to make the game more engaging.
+
+Technology Stack
+
+Fjord Interferometer is developed using web technologies.
+
+- HTML5: Provides the game structure.
+- CSS3: Handles visual styling and layout.
+- JavaScript: Supports game logic and interactions.
+- GitHub: Stores and manages the project.
+- GitHub Pages: Can be used to publish the game online.
+
+These technologies provide a foundation for browser-based game development.
