@@ -531,6 +531,7 @@
       const H = 720;
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
+      // Cache the HUD and modal elements once; level changes only update their contents.
       const ui = {
         alignment: document.getElementById("alignment"),
         cancellation: document.getElementById("cancellation"),
@@ -582,6 +583,7 @@
         nextLevel: document.getElementById("next-level-button")
       };
 
+      // Keep level-specific layout and puzzle rules in data, not in the shared game loop.
       const LEVELS = {
         1: {
           id: 1,
@@ -855,6 +857,7 @@
         }
       };
 
+      // Shared entities and the puzzle systems used by each level.
       class Player {
         constructor(start) {
           this.x = start.x;
@@ -1181,6 +1184,7 @@
             unit.phaseOffset = (fraction - splitter.target) * Math.PI * 2;
             const phase = ((time + unit.window.offset) % unit.window.period);
             unit.windowOpen = phase < unit.window.openDuration;
+            // Levels 4–5 assign bergs to specific channels; older definitions affect every channel.
             unit.obstructedBy = this.icebergs.find(berg =>
               (!berg.affectedUnits || berg.affectedUnits.includes(index))
               &&
@@ -1264,6 +1268,7 @@
         }
       }
 
+      // Owns player movement, level progression, physics updates, and win/lose state.
       class FjordLevel {
         constructor(definition) {
           this.definition = definition;
@@ -1660,14 +1665,15 @@
       let previousTime = 0;
       let lastHudUpdate = 0;
 
-      function resize() {
+      // Canvas rendering and shared scene helpers.
+      function resizeCanvas() {
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
         const rect = canvas.getBoundingClientRect();
         canvas.width = Math.round(rect.width * ratio);
         canvas.height = Math.round(rect.height * ratio);
       }
-      window.addEventListener("resize", resize);
-      resize();
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
 
       function roundRect(x, y, w, h, r, fill, stroke) {
         ctx.beginPath();
@@ -1676,6 +1682,7 @@
         if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
       }
 
+      // Level 1 scenery and shared player, rig, channel, and gate rendering.
       function drawBackground(game) {
         const sky = ctx.createLinearGradient(0, 0, 0, H);
         sky.addColorStop(0, "#102e43");
@@ -2081,6 +2088,7 @@
         ctx.restore();
       }
 
+      // Level 2: shifting-floe scene rendering.
       function drawLevelTwo(game) {
         drawLevelTwoBackground(game);
         drawLevelTwoChannels(game);
@@ -2354,14 +2362,15 @@
         });
       }
 
+      // Level 3: room-based friction puzzle rendering.
       function drawLevelThree(game) {
         drawLevelThreeBackground(game);
         drawLevelThreeChannels(game);
         drawLevelThreePlatforms(game);
         drawLevelThreeDoors(game);
-        drawLevelThreeSwitches(game);
-        drawLevelThreeBlock(game);
-        drawLevelThreeRigs(game);
+        drawRoomSwitches(game);
+        drawSlidingBlockAndPressurePlate(game);
+        drawInterferometerRigs(game);
         drawGate(game);
       }
 
@@ -2561,7 +2570,8 @@
         });
       }
 
-      function drawLevelThreeSwitches(game) {
+      // Shared room switches, pressure objects, and node rigs for Levels 3–5.
+      function drawRoomSwitches(game) {
         game.definition.rooms.forEach((room, index) => {
           const state = game.roomFriction[index];
           const high = state === "high";
@@ -2587,7 +2597,7 @@
         });
       }
 
-      function drawLevelThreeBlock(game) {
+      function drawSlidingBlockAndPressurePlate(game) {
         const plate = game.machine.pressurePlate;
         const active = game.machine.pressureActive;
         ctx.fillStyle = active ? "#70ffdc99" : "#435e69";
@@ -2627,7 +2637,7 @@
         ctx.fillText("SLIDING ICE BLOCK", block.x + block.w / 2, block.y - 8);
       }
 
-      function drawLevelThreeRigs(game) {
+      function drawInterferometerRigs(game) {
         game.machine.units.forEach((unit, index) => {
           const splitter = unit.splitter;
           const targetX = splitter.min + splitter.target * (splitter.max - splitter.min);
@@ -2706,30 +2716,28 @@
         });
       }
 
+      // Levels 4–5 share calving hazards and machinery; only their scene geometry differs.
       function drawLevelFour(game) {
-        drawLevelFourBackground(game);
-        drawLevelFourChannels(game);
-        drawLevelFourPlatforms(game);
-        drawLevelFourDoors(game);
-        drawLevelThreeSwitches(game);
-        drawLevelThreeBlock(game);
-        drawLevelThreeRigs(game);
-        drawCalvingIcebergs(game);
-        drawGate(game);
+        drawCalvingLevel(game, drawLevelFourBackground, drawLevelFourPlatforms, drawLevelFourDoors);
       }
 
       function drawLevelFive(game) {
-        drawLevelFiveBackground(game);
-        drawLevelFourChannels(game);
-        drawLevelFivePlatforms(game);
-        drawLevelFiveDoors(game);
-        drawLevelThreeSwitches(game);
-        drawLevelThreeBlock(game);
-        drawLevelThreeRigs(game);
+        drawCalvingLevel(game, drawLevelFiveBackground, drawLevelFivePlatforms, drawLevelFiveDoors);
+      }
+
+      function drawCalvingLevel(game, drawSceneBackground, drawScenePlatforms, drawSceneDoors) {
+        drawSceneBackground(game);
+        drawCalvingChannels(game);
+        drawScenePlatforms(game);
+        drawSceneDoors(game);
+        drawRoomSwitches(game);
+        drawSlidingBlockAndPressurePlate(game);
+        drawInterferometerRigs(game);
         drawCalvingIcebergs(game);
         drawGate(game);
       }
 
+      // Level 5: final network background and room architecture.
       function drawLevelFiveBackground(game) {
         const sky = ctx.createLinearGradient(0, 0, 0, H);
         sky.addColorStop(0, "#06172b");
@@ -2892,6 +2900,7 @@
         });
       }
 
+      // Level 4 scene and architecture; Level 5 supplies a separate background and layout.
       function drawLevelFourBackground(game) {
         const sky = ctx.createLinearGradient(0, 0, 0, H);
         sky.addColorStop(0, "#071d31");
@@ -2966,7 +2975,8 @@
         ctx.fillRect(0, 370, W, 110);
       }
 
-      function drawLevelFourChannels(game) {
+      // Level-specific channel geometry is shared by the Level 4 and Level 5 scenes.
+      function drawCalvingChannels(game) {
         game.machine.units.forEach(unit => {
           const ch = unit.channel;
           const edge = unit.solved ? "#78ffdc" : unit.obstructed ? "#ffb76f" : unit.warning ? "#ffd28b" : "#63d7eb";
@@ -3163,6 +3173,7 @@
         });
       }
 
+      // Shared HUD shell and level-specific status panels.
       function updateLevelChrome(game) {
         const second = game.levelId === 2;
         const third = game.levelId === 3;
@@ -3217,8 +3228,8 @@
         ui.meter.style.background = game.instability > 70 ? "linear-gradient(90deg,#ffb75e,#ff625f)" : "linear-gradient(90deg,#3baddd,#80ffe0)";
         ui.friction.textContent = game.friction === "high" ? "HIGH · GRIPPY" : "ZERO · SLIDING";
         ui.friction.className = "hud-value " + (game.friction === "high" ? "" : "warn");
-        const [a, b] = game.machine.splitters;
-        ui.positions.textContent = `A ${Math.round((a.x - a.min) / (a.max - a.min) * 100)}% · B ${Math.round((b.x - b.min) / (b.max - b.min) * 100)}%`;
+        const [splitterA, splitterB] = game.machine.splitters;
+        ui.positions.textContent = `A ${Math.round((splitterA.x - splitterA.min) / (splitterA.max - splitterA.min) * 100)}% · B ${Math.round((splitterB.x - splitterB.min) / (splitterB.max - splitterB.min) * 100)}%`;
         ui.gate.textContent = game.machine.gateOpen >= 1 ? "OPEN — REACH IT" : game.machine.gateOpen > 0 ? "OPENING…" : "LOCKED";
         ui.gate.className = "hud-value " + (game.machine.gateOpen > 0 ? "good" : "");
 
@@ -3543,6 +3554,7 @@
         }
       }
 
+      // Convert browser pointer coordinates to the fixed 1280×720 game coordinate space.
       function canvasPoint(event) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -3591,19 +3603,20 @@
       canvas.addEventListener("pointerup", () => { level.draggedSplitter = null; });
       canvas.addEventListener("pointercancel", () => { level.draggedSplitter = null; });
 
+      // Keyboard, pointer, and level-specific interaction handlers.
       window.addEventListener("keydown", event => {
-        const key = event.code;
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(key)) event.preventDefault();
-        if (key === "KeyR") {
+        const keyCode = event.code;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(keyCode)) event.preventDefault();
+        if (keyCode === "KeyR") {
           restart();
           return;
         }
-        if (key === "Escape") {
+        if (keyCode === "Escape") {
           if (!level.finished) level.paused = !level.paused;
           return;
         }
         if (level.finished || level.paused || event.repeat) return;
-        if (key === "KeyE") {
+        if (keyCode === "KeyE") {
           const currentFriction = level.levelId >= 3 ? level.roomFriction[level.currentRoom] : level.friction;
           setFriction(currentFriction === "high" ? "zero" : "high");
           if (level.levelId >= 3) {
@@ -3617,8 +3630,8 @@
           updateHUDNow();
           return;
         }
-        if (key === "Space") interact();
-        level.keys[key] = true;
+        if (keyCode === "Space") interact();
+        level.keys[keyCode] = true;
       });
 
       window.addEventListener("keyup", event => { level.keys[event.code] = false; });
@@ -3647,7 +3660,7 @@
           return;
         }
         if (level.levelId === 4 || level.levelId === 5) {
-          interactLevelFour();
+          interactCalvingLevel();
           return;
         }
         if (level.machine.powered) {
@@ -3716,7 +3729,7 @@
         level.showToast("Move beside this room's switch or interferometer and press Space.");
       }
 
-      function interactLevelFour() {
+      function interactCalvingLevel() {
         const playerCenter = level.player.x + level.player.w / 2;
         const nearbySwitch = level.roomSwitches.find(item => Math.abs(playerCenter - item.x) < 44);
         const nextUnit = level.machine.units.find(unit => !unit.solved);
@@ -3754,32 +3767,29 @@
         level.showToast("Move beside the next unlocked rig or a room friction switch and press Space.");
       }
 
-      function setFriction(state, roomIndex) {
+      // Centralize friction updates so local room state stays in sync with player physics.
+      function setFriction(frictionState, roomIndex) {
         if (level.levelId >= 3) {
           const room = roomIndex === undefined ? level.currentRoom : roomIndex;
-          level.roomFriction[room] = state;
-          if (room === level.currentRoom) level.friction = state;
+          level.roomFriction[room] = frictionState;
+          if (room === level.currentRoom) level.friction = frictionState;
           return;
         }
-        level.friction = state;
+        level.friction = frictionState;
         if (level.levelId === 2 && level.player) {
           level.machine.switches.forEach(item => {
-            if (item.state === state && Math.abs(level.player.x - item.x) < 90) item.used = true;
+            if (item.state === frictionState && Math.abs(level.player.x - item.x) < 90) item.used = true;
           });
         }
       }
 
       function restart() {
-        level = new FjordLevel(LEVELS[level.levelId]);
-        ui.end.classList.remove("visible");
-        ui.pause.classList.remove("visible");
-        ui.mainMenu.classList.remove("visible");
-        lastHudUpdate = 0;
-        updateHUDNow();
+        startLevel(level.levelId);
       }
 
-      function startLevel(id) {
-        level = new FjordLevel(LEVELS[id]);
+      // Rebuild all level state and clear overlays for both navigation and restart.
+      function startLevel(levelId) {
+        level = new FjordLevel(LEVELS[levelId]);
         ui.end.classList.remove("visible");
         ui.pause.classList.remove("visible");
         ui.mainMenu.classList.remove("visible");
@@ -3788,21 +3798,23 @@
       }
 
       function updateHUDNow() {
-        const oldTime = level.time;
+        // Force one HUD refresh without advancing simulation time.
+        const previousLevelTime = level.time;
         level.time = Math.max(level.time, lastHudUpdate + .13);
         drawHUD(level);
-        level.time = oldTime;
+        level.time = previousLevelTime;
       }
 
-      function frame(timestamp) {
+      // Cap long frame gaps so returning from a background tab cannot jump physics.
+      function gameLoop(timestamp) {
         if (!previousTime) previousTime = timestamp;
         const dt = Math.min(.035, (timestamp - previousTime) / 1000);
         previousTime = timestamp;
         level.update(dt);
         level.render();
-        requestAnimationFrame(frame);
+        requestAnimationFrame(gameLoop);
       }
-      requestAnimationFrame(frame);
+      requestAnimationFrame(gameLoop);
     })();
   </script>
 </body>
