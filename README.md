@@ -130,3 +130,12 @@ Developing Fjord Interferometer involves several important challenges:
 - Organising code for easy maintenance.
 - Creating clear visual feedback.
 - Balancing scientific concepts with interactive gameplay.
+- Learning Outcomes
+
+This project provides an opportunity to develop practical technical skills.
+
+- Understand browser-based game development.
+- Practise HTML, CSS, and JavaScript.
+- Improve logical thinking and problem-solving.
+- Learn project organisation and version control.
+- Gain experience in testing and debugging.
