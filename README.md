@@ -33,3 +33,15 @@ Fjord Interferometer follows a progressive multi-level structure.
 - Each level builds upon the challenges of the previous stage.
 
 The level design combines exploration, optical puzzles, and gradual difficulty progression.
+
+Sound Design
+
+Sound can help create an immersive atmosphere throughout Fjord Interferometer.
+
+- Background music can establish the Nordic atmosphere.
+- Ambient sounds can represent the fjord environment.
+- Interactive sound effects can provide player feedback.
+- Level-specific audio can create variety.
+- Sound settings can help players manage the audio experience.
+
+The sound design aims to make the game more engaging.
