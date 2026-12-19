@@ -57,3 +57,15 @@ Fjord Interferometer is developed using web technologies.
 - GitHub Pages: Can be used to publish the game online.
 
 These technologies provide a foundation for browser-based game development.
+
+Game Objectives
+
+The main objective of Fjord Interferometer is to complete a series of challenging puzzles.
+
+- Explore different Nordic-inspired environments.
+- Understand and interact with optical elements.
+- Solve puzzles using logical thinking.
+- Overcome obstacles in each level.
+- Complete all stages to finish the adventure.
+
+The game encourages exploration, observation, and problem-solving.
