@@ -148,3 +148,12 @@ Git and GitHub help manage the development of Fjord Interferometer.
 - Document new features through commits.
 - Support organised project collaboration.
 - Keep the project source code available in a repository.
+Project Conclusion
+
+Fjord Interferometer combines scientific inspiration with interactive browser-based gameplay.
+
+The project represents practical learning in web development, game design, and problem-solving.
+
+Through continuous development and improvements, the game aims to provide an engaging experience while strengthening programming skills.
+
+This project also creates a foundation for future features and creative enhancements.
